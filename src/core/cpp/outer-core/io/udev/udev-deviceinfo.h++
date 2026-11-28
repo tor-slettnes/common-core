@@ -44,8 +44,9 @@ namespace cc::core::udev
     //--------------------------------------------------------------------------
     // UDev DeviceInfo
 
-    struct DeviceInfo : public core::types::Listable,
-                        public core::types::enable_create_shared<DeviceInfo>
+    struct DeviceInfo
+        : public core::types::Listable,
+          public core::types::enable_create_shared_from_this<DeviceInfo>
     {
         using This = DeviceInfo;
         using AttributeMap = std::map<std::string, std::string>;
@@ -53,7 +54,8 @@ namespace cc::core::udev
         using AttributeSet = std::set<std::string>;
 
     public:
-        using ptr = std::shared_ptr<DeviceInfo>;
+        using const_ptr = std::shared_ptr<const DeviceInfo>;
+        using Matcher = std::function<bool(const_ptr)>;
 
     protected:
         DeviceInfo(struct udev_device *device,
@@ -65,7 +67,9 @@ namespace cc::core::udev
         ActionType actionType() const noexcept;
         DeviceType deviceType() const noexcept;
 
-        std::shared_ptr<DeviceInfo> parent_device() const;
+        udev_device *device() const;
+        const_ptr parent_info() const;
+        const_ptr find_parent(const Matcher &matcher) const;
 
         std::string action() const;
         std::string devpath() const;
@@ -79,10 +83,24 @@ namespace cc::core::udev
         dev_t devnum() const;
         unsigned long long int seqnum() const;
         core::dt::Duration age() const;
-        AttributeMap properties() const;
+
         AttributeList devlinks() const;
         AttributeSet tags() const;
-        AttributeMap system_attributes() const;
+
+        AttributeMap properties() const;
+        std::optional<std::string> property(
+            const std::string &key) const;
+        std::string property(
+            const std::string &key,
+            const std::string &fallback) const;
+
+        AttributeMap sysattrs() const;
+        std::optional<std::string> sysattr(
+            const std::string &name) const;
+        std::string sysattr(
+            const std::string &name,
+            const std::string &fallback) const;
+
 
     protected:
         void to_tvlist(core::types::TaggedValueList *tvlist) const override;
@@ -97,11 +115,11 @@ namespace cc::core::udev
         static AttributeSet attribute_set(
             struct udev_list_entry *list) noexcept;
 
-        static std::string string(
+        static std::string to_string(
             const char *cstr) noexcept;
 
-    public:
-        udev_device *device;
+    private:
+        udev_device *device_;
         bool borrowed;
     };
 }  // namespace cc::core::udev

@@ -9,10 +9,7 @@ set(TARGET cc_platform_vfs_local_linux)
 
 set(LIB_DEPS
   cc_platform_vfs_local_common
-)
-
-set(PKG_DEPS
-  libudev
+  cc_core_udev
 )
 
 set(SOURCES

@@ -140,7 +140,7 @@ namespace cc::core::str
         {
             static const std::errc ok{};
 
-            std::vector<char> chars(std::numeric_limits<T>::max_digits10+8);
+            std::vector<char> chars(std::numeric_limits<T>::max_digits10 + 8);
             auto [ptr, ec] = std::to_chars(
                 chars.data(),
                 chars.data() + chars.size(),
@@ -217,40 +217,6 @@ namespace cc::core::str
 
     /// @brief Convert string to the specified template type.
     /// @param[in] s
-    ///     Input string
-    /// @param[in] fallback
-    ///     Value to return if conversion cannot take place
-    /// @param[out] eptr
-    ///     Any exception that occurred ducring conversion. Pass in a `nullptr`
-    ///     to completely disable exception handling.
-    /// @return
-    ///     Converted value.
-    ///
-    /// This variant does not throw exceptions. Instead, any exceptions thrown
-    /// by underlying conversion methods are stored in the `eptr` argument, can
-    /// can be accessed via `std::rethrow_exception()`.
-
-    template <class T>
-    T convert_to(const std::string_view &s,
-                 const T &fallback,
-                 std::exception_ptr *eptr = nullptr) noexcept
-    {
-        try
-        {
-            return convert_to<T>(s);
-        }
-        catch (...)
-        {
-            if (eptr)
-            {
-                *eptr = std::current_exception();
-            }
-            return fallback;
-        }
-    }
-
-    /// @brief Convert string to the specified template type.
-    /// @param[in] s
     ///     Optional input string. If not provided, fallback value is returned.
     /// @param[in] fallback
     ///     Value to return if conversion cannot take place
@@ -265,15 +231,15 @@ namespace cc::core::str
     /// can be accessed via `std::rethrow_exception()`.
 
     template <class T>
-    T convert_optional_to(const std::optional<std::string_view> &s,
-                          const T &fallback,
-                          std::exception_ptr *eptr = nullptr) noexcept
+    T convert_to(const std::optional<std::string_view> &s,
+                 const T &fallback,
+                 std::exception_ptr *eptr = nullptr) noexcept
     {
         if (s)
         {
             try
             {
-                return convert_to<T>(*s);
+                return convert_to<T>(s.value());
             }
             catch (...)
             {
@@ -287,23 +253,20 @@ namespace cc::core::str
         return fallback;
     }
 
-    /// @brief Try converting string to the specified template type.
-    /// @param[in] s
-    ///     Input string
-    /// @return
-    ///     Optional container containing converted value iff successful.
-
     template <class T>
-    std::optional<T> try_convert_to(const std::string_view &s)
+    std::optional<T> try_convert_to(const std::optional<std::string_view> &s)
     {
-        try
+        if (s)
         {
-            return convert_to<T>(s);
+            try
+            {
+                return convert_to<T>(s.value());
+            }
+            catch (...)
+            {
+            }
         }
-        catch (...)
-        {
-            return {};
-        }
+        return {};
     }
 
     /// Convert an arbitrary type to string

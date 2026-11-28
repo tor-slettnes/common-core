@@ -17,7 +17,15 @@ namespace cc::core::udev
 
     Enumerator::~Enumerator()
     {
-        udev_unref(this->udev);
+        if (this->udev != nullptr)
+        {
+            udev_unref(this->udev);
+        }
+    }
+
+    bool Enumerator::available() const
+    {
+        return this->udev != nullptr;
     }
 
     std::vector<std::shared_ptr<DeviceInfo>> Enumerator::enumerate() const
@@ -43,7 +51,7 @@ namespace cc::core::udev
                     this->udev,
                     path))
             {
-                devices.emplace_back(DeviceInfo::create_shared(device));
+                devices.push_back(DeviceInfo::create_shared(device));
             }
 
             list_entry = udev_list_entry_get_next(list_entry);

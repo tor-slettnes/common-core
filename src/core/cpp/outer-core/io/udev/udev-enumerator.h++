@@ -19,6 +19,8 @@ namespace cc::core::udev
         virtual ~Enumerator();
 
     public:
+        bool available() const;
+
         std::vector<std::shared_ptr<DeviceInfo>> enumerate() const;
 
     protected:

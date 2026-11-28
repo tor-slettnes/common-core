@@ -7,6 +7,7 @@
 
 #pragma once
 #include "udev-enumerator.h++"
+#include "udev-signals.h++"
 
 #include <thread>
 

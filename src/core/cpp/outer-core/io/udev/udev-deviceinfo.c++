@@ -14,11 +14,6 @@
 #include <chrono>
 #include <memory>
 
-#define UDEV_DEVTYPE_BLOCK "block"
-#define UDEV_DEVTYPE_TTY   "tty"
-#define BLOCK_SIZE         512
-#define PROPERTY_ACTION    "ACTION"
-
 namespace cc::core::udev
 {
     constexpr auto PROP_TYPE = "ID_PART_ENTRY_TYPE";
@@ -73,7 +68,7 @@ namespace cc::core::udev
     // UDev DeviceInfo
 
     DeviceInfo::DeviceInfo(struct udev_device *device, bool borrowed)
-        : device(device),
+        : device_(device),
           borrowed(borrowed)
     {
         logf_trace("UDev event: %r", *this);
@@ -81,10 +76,15 @@ namespace cc::core::udev
 
     DeviceInfo::~DeviceInfo()
     {
-        if (this->device && !this->borrowed)
+        if (this->device_ && !this->borrowed)
         {
-            udev_device_unref(this->device);
+            udev_device_unref(this->device_);
         }
+    }
+
+    udev_device *DeviceInfo::device() const
+    {
+        return this->device_;
     }
 
     ActionType DeviceInfo::actionType() const noexcept
@@ -97,9 +97,9 @@ namespace cc::core::udev
         return core::str::convert_to<DeviceType>(this->devtype(), DEVTYPE_UNKNOWN);
     }
 
-    std::shared_ptr<DeviceInfo> DeviceInfo::parent_device() const
+    DeviceInfo::const_ptr DeviceInfo::parent_info() const
     {
-        if (auto parent = udev_device_get_parent(this->device))
+        if (auto parent = udev_device_get_parent(this->device()))
         {
             return DeviceInfo::create_shared(parent, true);
         }
@@ -109,85 +109,142 @@ namespace cc::core::udev
         }
     }
 
+    DeviceInfo::const_ptr DeviceInfo::find_parent(
+        const Matcher &matcher) const
+    {
+        const_ptr candidate = this->shared_from_this();
+        while (candidate && !matcher(candidate))
+        {
+            candidate = candidate->parent_info();
+        }
+        return candidate;
+    }
+
     std::string DeviceInfo::action() const
     {
-        return udev_device_get_action(this->device);
+        return This::to_string(udev_device_get_action(this->device()));
     }
 
     std::string DeviceInfo::devpath() const
     {
-        return udev_device_get_devpath(this->device);
+        return This::to_string(udev_device_get_devpath(this->device()));
     }
 
     std::string DeviceInfo::subsystem() const
     {
-        return udev_device_get_subsystem(this->device);
+        return This::to_string(udev_device_get_subsystem(this->device()));
     }
 
     std::string DeviceInfo::devtype() const
     {
-        return udev_device_get_devtype(this->device);
+        return This::to_string(udev_device_get_devtype(this->device()));
     }
 
     std::string DeviceInfo::syspath() const
     {
-        return udev_device_get_syspath(this->device);
+        return This::to_string(udev_device_get_syspath(this->device()));
     }
 
     std::string DeviceInfo::sysname() const
     {
-        return udev_device_get_sysname(this->device);
+        return This::to_string(udev_device_get_sysname(this->device()));
     }
 
     std::string DeviceInfo::sysnum() const
     {
-        return udev_device_get_sysnum(this->device);
+        return This::to_string(udev_device_get_sysnum(this->device()));
     }
 
     std::string DeviceInfo::devnode() const
     {
-        return udev_device_get_devnode(this->device);
+        return This::to_string(udev_device_get_devnode(this->device()));
     }
 
     std::string DeviceInfo::driver() const
     {
-        return udev_device_get_driver(this->device);
+        return This::to_string(udev_device_get_driver(this->device()));
     }
 
     dev_t DeviceInfo::devnum() const
     {
-        return udev_device_get_devnum(this->device);
+        return udev_device_get_devnum(this->device());
     }
 
     unsigned long long int DeviceInfo::seqnum() const
     {
-        return udev_device_get_seqnum(this->device);
+        return udev_device_get_seqnum(this->device());
     }
 
     core::dt::Duration DeviceInfo::age() const
     {
         return std::chrono::microseconds(
-            udev_device_get_usec_since_initialized(this->device));
-    }
-
-    DeviceInfo::AttributeMap DeviceInfo::properties() const
-    {
-        return This::attribute_map(udev_device_get_properties_list_entry(this->device));
+            udev_device_get_usec_since_initialized(this->device()));
     }
 
     DeviceInfo::AttributeList DeviceInfo::devlinks() const
     {
-        return This::attribute_list(udev_device_get_devlinks_list_entry(this->device));
+        return This::attribute_list(
+            udev_device_get_devlinks_list_entry(this->device()));
     }
 
     DeviceInfo::AttributeSet DeviceInfo::tags() const
     {
-        return This::attribute_set(udev_device_get_tags_list_entry(this->device));
+        return This::attribute_set(
+            udev_device_get_tags_list_entry(this->device()));
     }
 
-    DeviceInfo::AttributeMap DeviceInfo::system_attributes() const
+    DeviceInfo::AttributeMap DeviceInfo::properties() const
     {
-        return This::attribute_map(udev_device_get_sysattr_list_entry(this->device));
+        return This::attribute_map(
+            udev_device_get_properties_list_entry(this->device()));
+    }
+
+    std::optional<std::string> DeviceInfo::property(
+        const std::string &key) const
+    {
+        if (const char *value = udev_device_get_property_value(
+                this->device(),
+                key.c_str()))
+        {
+            return value;
+        }
+        else
+        {
+            return {};
+        }
+    }
+
+    std::string DeviceInfo::property(
+        const std::string &key,
+        const std::string &fallback) const
+    {
+        return this->property(key).value_or(fallback);
+    }
+
+    DeviceInfo::AttributeMap DeviceInfo::sysattrs() const
+    {
+        return This::attribute_map(
+            udev_device_get_sysattr_list_entry(this->device()));
+    }
+
+    std::optional<std::string> DeviceInfo::sysattr(
+        const std::string &name) const
+    {
+        if (const char *value = udev_device_get_sysattr_value(this->device(), name.c_str()))
+        {
+            return value;
+        }
+        else
+        {
+            return {};
+        }
+    }
+
+    std::string DeviceInfo::sysattr(
+        const std::string &name,
+        const std::string &fallback) const
+    {
+        return this->sysattr(name).value_or(fallback);
     }
 
     void DeviceInfo::to_tvlist(core::types::TaggedValueList *tvlist) const
@@ -214,7 +271,7 @@ namespace cc::core::udev
             {"tags",
              core::types::ValueList::create_from(this->tags())},
             {"sysattrs",
-             core::types::KeyValueMap::create_from(this->system_attributes())},
+             core::types::KeyValueMap::create_from(this->sysattrs())},
         });
     }
 
@@ -226,9 +283,12 @@ namespace cc::core::udev
              entry != nullptr;
              entry = udev_list_entry_get_next(entry))
         {
-            map.insert_or_assign(
-                udev_list_entry_get_name(entry),
-                udev_list_entry_get_value(entry));
+            const char *key = udev_list_entry_get_name(entry);
+            const char *value = udev_list_entry_get_value(entry);
+            if (key && value)
+            {
+                map.insert_or_assign(key, std::string(value));
+            }
         }
         return map;
     }
@@ -259,7 +319,7 @@ namespace cc::core::udev
         return set;
     }
 
-    std::string DeviceInfo::string(const char *cstr) noexcept
+    std::string DeviceInfo::to_string(const char *cstr) noexcept
     {
         return cstr ? cstr : "";
     }

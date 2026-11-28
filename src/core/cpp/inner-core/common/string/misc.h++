@@ -382,7 +382,7 @@ namespace cc::core::str
     /// @return
     ///     Original string with stripped characters removed.
     [[nodiscard]] std::string strip(
-        const std::string &string,
+        const std::string_view &string,
         const std::set<char> &lstrip = WHITESPACE,
         const std::set<char> &rstrip = WHITESPACE);
 

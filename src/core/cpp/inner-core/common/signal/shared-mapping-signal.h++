@@ -72,7 +72,7 @@ namespace cc::core::signal
                                                                    : MAP_NONE);
             if (action == MAP_REMOVAL)
             {
-                this->clear_if_cached(key);
+                return this->clear_if_cached(key);
             }
             else if (action != MAP_NONE)
             {
@@ -128,22 +128,7 @@ namespace cc::core::signal
             std::size_t count = 0;
             for (const auto &[key, value] : update)
             {
-                if (auto nh = previous.extract(key))
-                {
-                    if (!types::equivalent(nh.mapped(), value))
-                    {
-                        this->emit(
-                            value ? MAP_UPDATE : MAP_REMOVAL,
-                            key,
-                            value);
-                        count++;
-                    }
-                }
-                else if (value)
-                {
-                    this->emit(MAP_ADDITION, key, value);
-                    count++;
-                }
+                count += this->emit_if_changed(key, value);
             }
             for (const auto &[key, value] : previous)
             {

@@ -334,19 +334,7 @@ namespace cc::core::signal
             std::size_t count = 0;
             for (const auto &[key, value] : update)
             {
-                if (auto nh = previous.extract(key))
-                {
-                    if (nh.mapped() != value)
-                    {
-                        this->emit(MAP_UPDATE, key, value);
-                        count++;
-                    }
-                }
-                else
-                {
-                    this->emit(MAP_ADDITION, key, value);
-                    count++;
-                }
+                count += this->emit_if_changed(key, value);
             }
             for (const auto &[key, value] : previous)
             {

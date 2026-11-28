@@ -649,24 +649,26 @@ namespace cc::core::str
         }
     }
 
-    std::string strip(const std::string &string,
+    std::string strip(const std::string_view &string,
                       const std::set<char> &lstrip,
                       const std::set<char> &rstrip)
     {
-        const char *start = string.data();
-        const char *end = string.data() + string.size();
+        auto begin = string.begin();
+        auto end = string.end();
+        // const char *start = string.data();
+        // const char *end = string.data() + string.size();
 
-        while (start != end && lstrip.count(*start) > 0)
+        while (begin != end && lstrip.count(*begin) > 0)
         {
-            start++;
+            begin++;
         }
 
-        while (end != start && rstrip.count(*(end - 1)) > 0)
+        while (end != begin && rstrip.count(*(end - 1)) > 0)
         {
             end--;
         }
 
-        return std::string(start, end - start);
+        return std::string(begin, end);
     }
 
     std::string common_prefix(
