@@ -211,7 +211,7 @@ namespace cc::core::signal
                 std::bind(method, value));
         }
 
-    private:
+    protected:
         std::optional<DataType> cached_;
         std::unordered_map<std::string, Slot> slots_;
     };

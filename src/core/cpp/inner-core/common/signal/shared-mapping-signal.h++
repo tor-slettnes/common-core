@@ -86,6 +86,8 @@ namespace cc::core::signal
             }
         }
 
+        using Super::get_cached;
+
         SharedDataPtr get_cached(
             const std::string &key)
         {

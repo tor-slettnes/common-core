@@ -49,7 +49,6 @@ namespace cc::core::udev
           public core::types::enable_create_shared_from_this<DeviceInfo>
     {
         using This = DeviceInfo;
-        using AttributeMap = std::map<std::string, std::string>;
         using AttributeList = std::vector<std::string>;
         using AttributeSet = std::set<std::string>;
 
@@ -87,26 +86,22 @@ namespace cc::core::udev
         AttributeList devlinks() const;
         AttributeSet tags() const;
 
-        AttributeMap properties() const;
-        std::optional<std::string> property(
-            const std::string &key) const;
-        std::string property(
+        core::types::KeyValueMap properties() const;
+        core::types::Value property(
             const std::string &key,
-            const std::string &fallback) const;
+            const core::types::Value &fallback = {}) const;
 
-        AttributeMap sysattrs() const;
-        std::optional<std::string> sysattr(
-            const std::string &name) const;
-        std::string sysattr(
+        core::types::KeyValueMap sysattrs() const;
+        core::types::Value sysattr(
             const std::string &name,
-            const std::string &fallback) const;
+            const core::types::Value &fallback = {}) const;
 
 
     protected:
         void to_tvlist(core::types::TaggedValueList *tvlist) const override;
 
     private:
-        static AttributeMap attribute_map(
+        static core::types::KeyValueMap attribute_map(
             struct udev_list_entry *list) noexcept;
 
         static AttributeList attribute_list(
@@ -115,7 +110,7 @@ namespace cc::core::udev
         static AttributeSet attribute_set(
             struct udev_list_entry *list) noexcept;
 
-        static std::string to_string(
+        static std::string sanitized(
             const char *cstr) noexcept;
 
     private:

@@ -14,7 +14,7 @@ set(LIB_DEPS
 
 set(SOURCES
   vfs-linux-provider.c++
-  vfs-linux-volmon.c++
+  vfs-linux-volume.c++
   vfs-linux-removable-context.c++
   vfs-providers-linux.c++
 )

@@ -29,6 +29,13 @@ namespace cc::platform::vfs::local
     {
     }
 
+    bool LocalContext::operator==(const LocalContext &other) const
+    {
+        return Context::operator==(other) &&
+               (this->preexec == other.preexec) &&
+               (this->postexec == other.postexec);
+    }
+
     void LocalContext::add_ref()
     {
         std::scoped_lock lck(this->mtx);

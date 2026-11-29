@@ -5,7 +5,7 @@
 /// @author Tor Slettnes
 //==============================================================================
 
-#include "vfs-linux-volmon.h++"
+#include "vfs-linux-volume.h++"
 #include "logging/logging.h++"
 
 #include <thread>
@@ -32,12 +32,11 @@ namespace cc::platform::vfs::local::volume
     DiskInfo::DiskInfo(
         std::shared_ptr<core::udev::DeviceInfo> event)
         : devnode(event->devnode()),
-          serial(event->property(PROP_SERIAL, "")),
+          serial(event->property(PROP_SERIAL).as_string()),
           removable(This::is_removable(event)),
-          writable(!core::str::try_convert_to<bool>(
-                        event->sysattr(ATTR_READONLY))
-                        .value_or(false))
+          writable(!event->sysattr(ATTR_READONLY).as_bool())
     {
+        logf_debug("Disk: %s", *this);
     }
 
     void DiskInfo::to_tvlist(core::types::TaggedValueList *tvlist) const
@@ -67,20 +66,17 @@ namespace cc::platform::vfs::local::volume
         std::shared_ptr<core::udev::DeviceInfo> event)
         : devnode(event->devnode()),
           sysname(event->sysname()),
-          type(event->property(PROP_TYPE, "")),
-          serial(event->property(PROP_SERIAL, "")),
-          label(core::str::strip(core::str::unescaped(event->property(PROP_LABEL, "")))),
-          fstype(event->property(PROP_FSTYPE, "")),
-          uuid(event->property(PROP_UUID, "")),
-          vendor(core::str::strip(core::str::unescaped(event->property(PROP_VENDOR, "")))),
-          model(core::str::strip(core::str::unescaped(event->property(PROP_MODEL, "")))),
-          partnumber(core::str::try_convert_to<uint>(
-                         event->sysattr(ATTR_PART))
-                         .value_or(0)),
-          writable(!core::str::try_convert_to<bool>(
-                        event->sysattr(ATTR_READONLY))
-                        .value_or(false))
+          type(event->property(PROP_TYPE).as_string()),
+          serial(event->property(PROP_SERIAL).as_string()),
+          label(event->property(PROP_LABEL).as_string()),
+          fstype(event->property(PROP_FSTYPE).as_string()),
+          uuid(event->property(PROP_UUID).as_string()),
+          vendor(event->property(PROP_VENDOR).as_string()),
+          model(event->property(PROP_MODEL).as_string()),
+          partnumber(event->sysattr(ATTR_PART).as_uint()),
+          writable(!event->sysattr(ATTR_READONLY).as_bool())
     {
+        logf_debug("Partition: %s", *this);
     }
 
     void PartitionInfo::to_tvlist(core::types::TaggedValueList *tvlist) const

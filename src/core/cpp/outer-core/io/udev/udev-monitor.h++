@@ -19,7 +19,7 @@ namespace cc::core::udev
         using Super = Enumerator;
 
     public:
-        Monitor(const std::string &device_type);
+        Monitor(const std::optional<std::string> &device_type);
         ~Monitor();
 
         void start();

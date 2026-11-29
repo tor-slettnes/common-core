@@ -108,11 +108,11 @@ namespace cc::platform::vfs::local
             const Path &vpath) const override;
 
     protected:
-        void addContext(
+        void add_or_update_context(
             const std::string &name,
             Context::ptr cxt);
 
-        bool removeContext(
+        bool remove_context(
             const std::string &name);
 
     private:

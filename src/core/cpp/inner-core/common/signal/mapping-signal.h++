@@ -387,7 +387,7 @@ namespace cc::core::signal
                 std::bind(method, action, key, value));
         }
 
-    private:
+    protected:
         types::ValueMap<KeyType, DataType> cached_;
         std::unordered_map<std::string, Slot> slots_;
     };

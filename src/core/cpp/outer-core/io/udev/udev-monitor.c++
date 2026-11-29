@@ -8,12 +8,13 @@
 #include "udev-monitor.h++"
 #include "udev-signals.h++"
 #include "io/cutils.h++"
+#include "logging/logging.h++"
 
 #include <poll.h>
 
 namespace cc::core::udev
 {
-    Monitor::Monitor(const std::string &device_type)
+    Monitor::Monitor(const std::optional<std::string> &device_type)
         : Enumerator(device_type),
           monitor(udev_monitor_new_from_netlink(this->udev, "udev")),
           fd(-1),
@@ -51,10 +52,13 @@ namespace cc::core::udev
 
     void Monitor::init_monitor()
     {
-        udev_monitor_filter_add_match_subsystem_devtype(
-            this->monitor,
-            this->device_type.c_str(),
-            NULL);
+        if (this->device_type)
+        {
+            udev_monitor_filter_add_match_subsystem_devtype(
+                this->monitor,
+                this->device_type->c_str(),
+                NULL);
+        }
 
         udev_monitor_enable_receiving(this->monitor);
         this->fd = udev_monitor_get_fd(this->monitor);
@@ -71,7 +75,14 @@ namespace cc::core::udev
     void Monitor::emit_device_info(
         const std::shared_ptr<DeviceInfo> &device_info)
     {
-        signal_device.emit(device_info->devpath(), device_info);
+        if (device_info->actionType() == ACTION_REMOVE)
+        {
+            signal_device.clear(device_info->sysname(), device_info);
+        }
+        else
+        {
+            signal_device.emit(device_info->sysname(), device_info);
+        }
     }
 
     void Monitor::worker()
@@ -92,7 +103,9 @@ namespace cc::core::udev
                 if (struct udev_device *device = udev_monitor_receive_device(
                         this->monitor))
                 {
-                    this->emit_device_info(DeviceInfo::create_shared(device));
+                    auto device_info = DeviceInfo::create_shared(device);
+                    // logf_info("Device Info: %s", *device_info);
+                    this->emit_device_info(device_info);
                 }
             }
             else if (pfd.revents & POLLERR)

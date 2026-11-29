@@ -290,21 +290,22 @@ namespace cc::platform::vfs::local
         return std::make_unique<FileWriter>(this->location(vpath, true));
     }
 
-    void LocalProvider::addContext(
+    void LocalProvider::add_or_update_context(
         const std::string &name,
         Context::ptr cxt)
     {
         logf_message(cxt->removable
                          ? core::status::Level::INFO
                          : core::status::Level::DEBUG,
-                     "Addding VFS context: %s",
+                     "%s VFS context: %s",
+                     this->contexts.count(name) ? "Updating" : "Adding",
                      *cxt);
 
         this->contexts[name] = cxt;
-        vfs::signal_context.emit(core::signal::MAP_ADDITION, name, cxt);
+        vfs::signal_context.emit_if_changed(name, cxt);
     }
 
-    bool LocalProvider::removeContext(
+    bool LocalProvider::remove_context(
         const std::string &name)
     {
         auto nh = this->contexts.extract(name);
@@ -333,7 +334,7 @@ namespace cc::platform::vfs::local
     {
         for (const auto &[key, value] : this->settings.get(SETTING_CONTEXTS).get_kvmap())
         {
-            this->addContext(key, this->newContext(key, value));
+            this->add_or_update_context(key, this->newContext(key, value));
         }
     }
 

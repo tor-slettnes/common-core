@@ -27,6 +27,20 @@ namespace cc::platform::vfs
     {
     }
 
+    bool Context::operator==(const Context &other) const
+    {
+        return (this->name == other.name) &&
+               (this->root == other.root) &&
+               (this->writable == other.writable) &&
+               (this->removable == other.removable) &&
+               (this->title == other.title);
+    }
+
+    bool Context::operator!=(const Context &other) const
+    {
+        return !this->operator==(other);
+    }
+
     fs::path Context::localPath(const fs::path &relpath) const
     {
         Path::check_relative(this->name,

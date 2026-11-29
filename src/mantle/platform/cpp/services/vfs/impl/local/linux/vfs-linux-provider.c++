@@ -57,7 +57,7 @@ namespace cc::platform::vfs::local
 
     void LinuxProvider::process_event(
         core::signal::MappingAction action,
-        const std::string &device_path,
+        const std::string &sysname,
         std::shared_ptr<core::udev::DeviceInfo> event)
     {
         SignalHandler handler = nullptr;
@@ -66,7 +66,7 @@ namespace cc::platform::vfs::local
         {
             handler = LinuxProvider::volume_handlers
                           .at(event->deviceType())
-                          .at(event->actionType());
+                          .at(action);
         }
         catch (const std::out_of_range &e)
         {
@@ -75,80 +75,41 @@ namespace cc::platform::vfs::local
 
         if (handler)
         {
-            logf_trace("Invoking handler for event: %s", event);
-            (this->*handler)(event);
+            logf_debug("Invoking handler for event: %s", event);
+            (this->*handler)(sysname, event);
         }
     }
 
-    void LinuxProvider::on_disk_added(std::shared_ptr<core::udev::DeviceInfo> event)
+    void LinuxProvider::on_disk_update(
+        const std::string &sysname,
+        std::shared_ptr<core::udev::DeviceInfo> event)
     {
         auto di = volume::DiskInfo(event);
         if (di.removable)
         {
-            logf_debug("%s added", di);
+            logf_debug("%s setting context: %s -> %s", this->name(), sysname, di);
         }
         this->disks.emplace(di.serial, di);
     }
 
-    void LinuxProvider::on_disk_removed(std::shared_ptr<core::udev::DeviceInfo> event)
+    void LinuxProvider::on_disk_removal(
+        const std::string &sysname,
+        std::shared_ptr<core::udev::DeviceInfo> event)
     {
         auto di = volume::DiskInfo(event);
         if (di.removable)
         {
-            logf_debug("%s removed", di);
+            logf_debug("%s removing context: %s", this->name(), sysname);
         }
         this->disks.erase(di.serial);
     }
 
-    void LinuxProvider::on_disk_bound(std::shared_ptr<core::udev::DeviceInfo> event)
-    {
-        auto di = volume::DiskInfo(event);
-        if (di.removable)
-        {
-            logf_debug("%s bound", di);
-        }
-    }
-
-    void LinuxProvider::on_disk_unbound(std::shared_ptr<core::udev::DeviceInfo> event)
-    {
-        auto di = volume::DiskInfo(event);
-        if (di.removable)
-        {
-            logf_debug("%s unbound", di);
-        }
-    }
-
-    void LinuxProvider::on_disk_changed(std::shared_ptr<core::udev::DeviceInfo> event)
-    {
-        auto di = volume::DiskInfo(event);
-        if (di.removable)
-        {
-            logf_debug("%s changed", di);
-        }
-    }
-
-    void LinuxProvider::on_disk_online(std::shared_ptr<core::udev::DeviceInfo> event)
-    {
-        auto di = volume::DiskInfo(event);
-        if (di.removable)
-        {
-            logf_debug("%s online", di);
-        }
-    }
-
-    void LinuxProvider::on_disk_offline(std::shared_ptr<core::udev::DeviceInfo> event)
-    {
-        auto di = volume::DiskInfo(event);
-        if (di.removable)
-        {
-            logf_debug("%s offline", di);
-        }
-    }
-
-    void LinuxProvider::on_partition_added(std::shared_ptr<core::udev::DeviceInfo> event)
+    void LinuxProvider::on_partition_update(
+        const std::string &sysname,
+        std::shared_ptr<core::udev::DeviceInfo> event)
     {
         auto pi = volume::PartitionInfo(event);
-        logf_trace("%s added", pi);
+        logf_debug("%s update: %s -> %s", this->name(), sysname, pi);
 
         bool removable = false;
         auto it = this->disks.find(pi.serial);
@@ -181,41 +142,13 @@ namespace cc::platform::vfs::local
         }
     }
 
-    void LinuxProvider::on_partition_removed(std::shared_ptr<core::udev::DeviceInfo> event)
+    void LinuxProvider::on_partition_removal(
+        const std::string &sysname,
+        std::shared_ptr<core::udev::DeviceInfo> event)
     {
         auto pi = volume::PartitionInfo(event);
-        logf_trace("%s removed", pi);
+        logf_debug("%s removal: %s", this->name(), sysname);
         this->unregister_partition(pi);
-    }
-
-    void LinuxProvider::on_partition_bound(std::shared_ptr<core::udev::DeviceInfo> event)
-    {
-        auto pi = volume::PartitionInfo(event);
-        logf_debug("%s bound", pi);
-    }
-
-    void LinuxProvider::on_partition_unbound(std::shared_ptr<core::udev::DeviceInfo> event)
-    {
-        auto pi = volume::PartitionInfo(event);
-        logf_debug("%s unbound", pi);
-    }
-
-    void LinuxProvider::on_partition_changed(std::shared_ptr<core::udev::DeviceInfo> event)
-    {
-        auto pi = volume::PartitionInfo(event);
-        logf_trace("%s changed", pi);
-    }
-
-    void LinuxProvider::on_partition_online(std::shared_ptr<core::udev::DeviceInfo> event)
-    {
-        auto pi = volume::PartitionInfo(event);
-        logf_trace("%s online", pi);
-    }
-
-    void LinuxProvider::on_partition_offline(std::shared_ptr<core::udev::DeviceInfo> event)
-    {
-        auto pi = volume::PartitionInfo(event);
-        logf_trace("%s offline", pi);
     }
 
     void LinuxProvider::register_partition(const volume::PartitionInfo &pi)
@@ -231,12 +164,12 @@ namespace cc::platform::vfs::local
             pi.fstype);
 
         logf_debug("Registering partition %s", pi.sysname);
-        this->addContext(pi.sysname, cxt);
+        this->add_or_update_context(pi.sysname, cxt);
     }
 
     void LinuxProvider::unregister_partition(const volume::PartitionInfo &pi)
     {
-        this->removeContext(pi.sysname);
+        this->remove_context(pi.sysname);
     }
 
     std::string LinuxProvider::newContextName(const std::string &basename)
@@ -254,23 +187,15 @@ namespace cc::platform::vfs::local
     LinuxProvider::VolumeHandlerMap LinuxProvider::volume_handlers = {
         {core::udev::DEVTYPE_DISK,
          {
-             {core::udev::ACTION_ADD, &This::on_disk_added},
-             {core::udev::ACTION_REMOVE, &This::on_disk_removed},
-             {core::udev::ACTION_BIND, &This::on_disk_bound},
-             {core::udev::ACTION_UNBIND, &This::on_disk_unbound},
-             {core::udev::ACTION_CHANGE, &This::on_disk_changed},
-             {core::udev::ACTION_ONLINE, &This::on_disk_online},
-             {core::udev::ACTION_OFFLINE, &This::on_disk_offline},
+             {core::signal::MAP_ADDITION, &This::on_disk_update},
+             {core::signal::MAP_UPDATE, &This::on_disk_update},
+             {core::signal::MAP_REMOVAL, &This::on_disk_removal},
          }},
         {core::udev::DEVTYPE_PARTITION,
          {
-             {core::udev::ACTION_ADD, &This::on_partition_added},
-             {core::udev::ACTION_REMOVE, &This::on_partition_removed},
-             {core::udev::ACTION_BIND, &This::on_partition_bound},
-             {core::udev::ACTION_UNBIND, &This::on_partition_unbound},
-             {core::udev::ACTION_CHANGE, &This::on_partition_changed},
-             {core::udev::ACTION_ONLINE, &This::on_partition_online},
-             {core::udev::ACTION_OFFLINE, &This::on_partition_offline},
+             {core::signal::MAP_ADDITION, &This::on_partition_update},
+             {core::signal::MAP_UPDATE, &This::on_partition_update},
+             {core::signal::MAP_REMOVAL, &This::on_partition_removal},
          }},
     };
 }  // namespace cc::platform::vfs::local

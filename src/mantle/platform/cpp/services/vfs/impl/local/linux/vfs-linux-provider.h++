@@ -7,7 +7,7 @@
 
 #pragma once
 #include "vfs-local-provider.h++"
-#include "vfs-linux-volmon.h++"
+#include "vfs-linux-volume.h++"
 #include "types/valuemap.h++"
 
 namespace cc::platform::vfs::local
@@ -17,14 +17,23 @@ namespace cc::platform::vfs::local
         using This = LinuxProvider;
         using Super = LocalProvider;
 
-        using SignalHandler = void (This::*)(std::shared_ptr<core::udev::DeviceInfo> event);
-        using ActionHandlerMap = core::types::ValueMap<core::udev::ActionType, SignalHandler>;
-        using VolumeHandlerMap = core::types::ValueMap<core::udev::DeviceType, ActionHandlerMap>;
+        using SignalHandler = void (This::*)(
+            const std::string &sysname,
+            std::shared_ptr<core::udev::DeviceInfo> event);
+
+        using MappingHandlerMap = core::types::ValueMap<
+            core::signal::MappingAction,
+            SignalHandler>;
+
+        using VolumeHandlerMap = core::types::ValueMap<
+            core::udev::DeviceType,
+            MappingHandlerMap>;
+
         using SerialNumber = std::string;
 
     protected:
         LinuxProvider(
-            const std::string &name = "LinuxProvider",
+            const std::string &name = "LinuxVFSProvider",
             core::platform::ProviderPriority priority = core::platform::PRIORITY_HIGH);
 
         ~LinuxProvider();
@@ -36,22 +45,22 @@ namespace cc::platform::vfs::local
     protected:
         void process_event(
             core::signal::MappingAction action,
-            const std::string &device_path,
+            const std::string &sysname,
             std::shared_ptr<core::udev::DeviceInfo> event);
-        void on_disk_added(std::shared_ptr<core::udev::DeviceInfo> event);
-        void on_disk_removed(std::shared_ptr<core::udev::DeviceInfo> event);
-        void on_disk_bound(std::shared_ptr<core::udev::DeviceInfo> event);
-        void on_disk_unbound(std::shared_ptr<core::udev::DeviceInfo> event);
-        void on_disk_changed(std::shared_ptr<core::udev::DeviceInfo> event);
-        void on_disk_online(std::shared_ptr<core::udev::DeviceInfo> event);
-        void on_disk_offline(std::shared_ptr<core::udev::DeviceInfo> event);
-        void on_partition_added(std::shared_ptr<core::udev::DeviceInfo> event);
-        void on_partition_removed(std::shared_ptr<core::udev::DeviceInfo> event);
-        void on_partition_bound(std::shared_ptr<core::udev::DeviceInfo> event);
-        void on_partition_unbound(std::shared_ptr<core::udev::DeviceInfo> event);
-        void on_partition_changed(std::shared_ptr<core::udev::DeviceInfo> event);
-        void on_partition_online(std::shared_ptr<core::udev::DeviceInfo> event);
-        void on_partition_offline(std::shared_ptr<core::udev::DeviceInfo> event);
+
+        void on_disk_update(
+            const std::string &sysname,
+            std::shared_ptr<core::udev::DeviceInfo> event);
+        void on_disk_removal(
+            const std::string &sysname,
+            std::shared_ptr<core::udev::DeviceInfo> event);
+
+        void on_partition_update(
+            const std::string &sysname,
+            std::shared_ptr<core::udev::DeviceInfo> event);
+        void on_partition_removal(
+            const std::string &sysname,
+            std::shared_ptr<core::udev::DeviceInfo> event);
 
     private:
         void register_partition(const volume::PartitionInfo &pi);

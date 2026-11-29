@@ -15,7 +15,7 @@ namespace cc::core::udev
     class Enumerator
     {
     public:
-        Enumerator(const std::string &device_type);
+        Enumerator(const std::optional<std::string> &device_type);
         virtual ~Enumerator();
 
     public:
@@ -25,6 +25,6 @@ namespace cc::core::udev
 
     protected:
         struct udev *udev;
-        std::string device_type;
+        std::optional<std::string> device_type;
     };
 }  // namespace cc::core::udev

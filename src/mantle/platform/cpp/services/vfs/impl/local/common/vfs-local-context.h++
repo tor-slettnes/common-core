@@ -27,6 +27,8 @@ namespace cc::platform::vfs::local
                      const std::string &title,
                      bool removable = false);
 
+        bool operator==(const LocalContext &other) const;
+
         void add_ref() override;
         void del_ref() override;
 

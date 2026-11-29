@@ -26,6 +26,13 @@ namespace cc::platform::vfs::local
         logf_debug("Added removable context %s", *this);
     }
 
+    bool RemovableContext::operator==(const RemovableContext &other) const
+    {
+        return LocalContext::operator==(other) &&
+               (this->devnode == other.devnode) &&
+               (this->fstype == other.fstype);
+    }
+
     void RemovableContext::on_open()
     {
         core::platform::ArgVector mountpoint = {

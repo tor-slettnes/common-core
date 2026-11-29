@@ -24,6 +24,9 @@ namespace cc::platform::vfs::local
                          const std::string &devnode,
                          const std::string &fstype);
 
+    public:
+        bool operator==(const RemovableContext &other) const;
+
     protected:
         void on_open() override;
         void on_close() override;

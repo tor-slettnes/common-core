@@ -29,6 +29,9 @@ namespace cc::platform::vfs
                 bool removable = false,
                 const std::string title = {});
 
+        virtual bool operator==(const Context &other) const;
+        virtual bool operator!=(const Context &other) const;
+
         virtual void add_ref() = 0;
         virtual void del_ref() = 0;
 
