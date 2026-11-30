@@ -189,20 +189,53 @@ namespace cc::core::udev
 
     DeviceInfo::AttributeList DeviceInfo::devlinks() const
     {
-        return This::attribute_list(
-            udev_device_get_devlinks_list_entry(this->device()));
+        AttributeList attributes;
+        for (auto *entry = udev_device_get_devlinks_list_entry(this->device());
+             entry != nullptr;
+             entry = udev_list_entry_get_next(entry))
+
+        {
+            if (const char *name = udev_list_entry_get_name(entry))
+            {
+                attributes.push_back(This::sanitized(name));
+            }
+        }
+        return attributes;
     }
 
     DeviceInfo::AttributeSet DeviceInfo::tags() const
     {
-        return This::attribute_set(
-            udev_device_get_tags_list_entry(this->device()));
+        AttributeSet set;
+
+        for (auto *entry = udev_device_get_tags_list_entry(this->device());
+             entry != nullptr;
+             entry = udev_list_entry_get_next(entry))
+        {
+            if (const char *name = udev_list_entry_get_name(entry))
+            {
+                set.insert(This::sanitized(name));
+            }
+        }
+        return set;
     }
 
     core::types::KeyValueMap DeviceInfo::properties() const
     {
-        return This::attribute_map(
-            udev_device_get_properties_list_entry(this->device()));
+        core::types::KeyValueMap map;
+
+        for (auto *entry = udev_device_get_properties_list_entry(this->device());
+             entry != nullptr;
+             entry = udev_list_entry_get_next(entry))
+        {
+            if (const char *key = udev_list_entry_get_name(entry))
+            {
+                const char *value = udev_list_entry_get_value(entry);
+                map.insert_or_assign(
+                    This::sanitized(key),
+                    This::sanitized(value));
+            }
+        }
+        return map;
     }
 
     core::types::Value DeviceInfo::property(
@@ -223,8 +256,22 @@ namespace cc::core::udev
 
     core::types::KeyValueMap DeviceInfo::sysattrs() const
     {
-        return This::attribute_map(
-            udev_device_get_sysattr_list_entry(this->device()));
+        core::types::KeyValueMap map;
+
+        for (auto *entry = udev_device_get_sysattr_list_entry(this->device());
+             entry != nullptr;
+             entry = udev_list_entry_get_next(entry))
+        {
+            if (const char *key = udev_list_entry_get_name(entry))
+            {
+                const char *value = udev_device_get_sysattr_value(this->device(), key);
+                map.insert_or_assign(
+                    This::sanitized(key),
+                    This::sanitized(value));
+            }
+        }
+
+        return map;
     }
 
     core::types::Value DeviceInfo::sysattr(
@@ -267,58 +314,6 @@ namespace cc::core::udev
             {"properties", this->properties()},
             {"sysattrs", this->sysattrs()},
         });
-    }
-
-    core::types::KeyValueMap DeviceInfo::attribute_map(
-        struct udev_list_entry *list) noexcept
-    {
-        core::types::KeyValueMap map;
-
-        for (struct udev_list_entry *entry = list;
-             entry != nullptr;
-             entry = udev_list_entry_get_next(entry))
-        {
-            if (const char *key = udev_list_entry_get_name(entry))
-            {
-                const char *value = udev_list_entry_get_value(entry);
-                map.insert_or_assign(
-                    This::sanitized(key),
-                    This::sanitized(value));
-            }
-        }
-        return map;
-    }
-
-    DeviceInfo::AttributeList DeviceInfo::attribute_list(struct udev_list_entry *list) noexcept
-    {
-        AttributeList attributes;
-
-        for (struct udev_list_entry *entry = list;
-             entry != nullptr;
-             entry = udev_list_entry_get_next(entry))
-        {
-            if (const char *name = udev_list_entry_get_name(entry))
-            {
-                attributes.push_back(This::sanitized(name));
-            }
-        }
-        return attributes;
-    }
-
-    DeviceInfo::AttributeSet DeviceInfo::attribute_set(struct udev_list_entry *list) noexcept
-    {
-        AttributeSet set;
-
-        for (struct udev_list_entry *entry = list;
-             entry != nullptr;
-             entry = udev_list_entry_get_next(entry))
-        {
-            if (const char *name = udev_list_entry_get_name(entry))
-            {
-                set.insert(This::sanitized(name));
-            }
-        }
-        return set;
     }
 
     std::string DeviceInfo::sanitized(const char *cstr) noexcept

@@ -101,15 +101,6 @@ namespace cc::core::udev
         void to_tvlist(core::types::TaggedValueList *tvlist) const override;
 
     private:
-        static core::types::KeyValueMap attribute_map(
-            struct udev_list_entry *list) noexcept;
-
-        static AttributeList attribute_list(
-            struct udev_list_entry *list) noexcept;
-
-        static AttributeSet attribute_set(
-            struct udev_list_entry *list) noexcept;
-
         static std::string sanitized(
             const char *cstr) noexcept;
 
