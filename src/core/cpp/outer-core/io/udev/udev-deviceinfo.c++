@@ -35,7 +35,8 @@ namespace cc::core::udev
         {ACTION_REMOVE, "remove"},
         {ACTION_CHANGE, "change"},
         {ACTION_ONLINE, "online"},
-        {ACTION_OFFLINE, "offline"}};
+        {ACTION_OFFLINE, "offline"},
+    };
 
     std::ostream &operator<<(std::ostream &stream, ActionType action_type)
     {
@@ -87,16 +88,6 @@ namespace cc::core::udev
         return this->device_;
     }
 
-    ActionType DeviceInfo::actionType() const noexcept
-    {
-        return core::str::convert_to<ActionType>(this->action(), ACTION_UNKNOWN);
-    }
-
-    DeviceType DeviceInfo::deviceType() const noexcept
-    {
-        return core::str::convert_to<DeviceType>(this->devtype(), DEVTYPE_UNKNOWN);
-    }
-
     DeviceInfo::const_ptr DeviceInfo::parent_info() const
     {
         if (auto parent = udev_device_get_parent(this->device()))
@@ -118,6 +109,21 @@ namespace cc::core::udev
             candidate = candidate->parent_info();
         }
         return candidate;
+    }
+
+    ActionType DeviceInfo::actionType() const noexcept
+    {
+        return core::str::convert_to<ActionType>(this->action(), ACTION_UNKNOWN);
+    }
+
+    DeviceType DeviceInfo::deviceType() const noexcept
+    {
+        return core::str::convert_to<DeviceType>(this->devtype(), DEVTYPE_UNKNOWN);
+    }
+
+    bool DeviceInfo::is_initialized() const
+    {
+        return udev_device_get_is_initialized(this->device());
     }
 
     std::string DeviceInfo::action() const
@@ -225,7 +231,9 @@ namespace cc::core::udev
         const std::string &name,
         const core::types::Value &fallback) const
     {
-        if (const char *value = udev_device_get_sysattr_value(this->device(), name.c_str()))
+        if (const char *value = udev_device_get_sysattr_value(
+                this->device(),
+                name.c_str()))
         {
             return This::sanitized(value);
         }
@@ -239,7 +247,6 @@ namespace cc::core::udev
     {
         tvlist->extend({
             {"action", this->action()},
-            {"actionType", core::str::convert_from(this->actionType())},
             {"devicetype", core::str::convert_from(this->deviceType())},
             {"devpath", this->devpath()},
             {"subsystem", this->subsystem()},
@@ -252,6 +259,7 @@ namespace cc::core::udev
             {"devnum", this->devnum()},
             {"seqnum", this->seqnum()},
             {"age", this->age()},
+            {"is_initialized", this->is_initialized()},
             {"devlinks",
              core::types::ValueList::create_from(this->devlinks())},
             {"tags",

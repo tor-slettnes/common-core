@@ -63,13 +63,13 @@ namespace cc::core::udev
     public:
         virtual ~DeviceInfo();
 
-        ActionType actionType() const noexcept;
-        DeviceType deviceType() const noexcept;
-
         udev_device *device() const;
         const_ptr parent_info() const;
         const_ptr find_parent(const Matcher &matcher) const;
 
+        ActionType actionType() const noexcept;
+        DeviceType deviceType() const noexcept;
+        bool is_initialized() const;
         std::string action() const;
         std::string devpath() const;
         std::string subsystem() const;
