@@ -4,6 +4,7 @@ Exception types based on ProtoBuf `Error` message
 
 __docformat__ = 'javadoc en'
 
+from cc.core.timeutils import TimePointInput
 from ..utils import native_enum_from_proto
 from ..variant import encodeKeyValueMap, decodeKeyValueMap
 from ..wellknown import encodeTimestamp, decodeTimestamp
