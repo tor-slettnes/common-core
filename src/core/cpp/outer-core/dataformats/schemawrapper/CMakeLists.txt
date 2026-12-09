@@ -14,6 +14,8 @@ set(LIB_DEPS
 
 set(SOURCES
   schema-wrapper.c++
+  schema-store.c++
+  schema-offline-store.c++
 )
 
 cc_add_library(${TARGET}

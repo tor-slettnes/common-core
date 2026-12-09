@@ -17,6 +17,8 @@ namespace cc::http
     class RESTClient : public RESTBase,
                        public HTTPClient
     {
+        using This = RESTClient;
+
     public:
         /// @brief
         ///     Constructor

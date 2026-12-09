@@ -50,9 +50,13 @@ namespace cc::kafka
         RdKafka::Conf *conf() const;
         RdKafka::Conf *topic_conf() const;
 
+        std::vector<RdKafka::Topic *> add_topics(
+            const std::vector<std::string> &names,
+            const core::types::KeyValueMap &topic_settings = {});
+
         RdKafka::Topic *add_topic(
             const std::string &name,
-            const core::types::KeyValueMap &topic_settings);
+            const core::types::KeyValueMap &topic_settings = {});
 
         RdKafka::Topic *add_topic(
             const std::string &name,
@@ -69,6 +73,7 @@ namespace cc::kafka
                    const core::types::KeyValueMap &attributes = {}) const;
 
         void check(RdKafka::Conf::ConfResult result,
+                   const std::string &scope,
                    const std::string &key,
                    const std::string &value,
                    const std::string &errstr) const;
@@ -89,6 +94,7 @@ namespace cc::kafka
         {
             std::string errstr;
             this->check(this->conf()->set(key, value, errstr),
+                        "global",
                         key,
                         value_legend,
                         errstr);

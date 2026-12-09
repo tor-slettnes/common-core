@@ -9,6 +9,7 @@
 set(TARGET cc_core_messaging_schemaregistry)
 
 set(LIB_DEPS
+  cc_core_schema_wrapper
   cc_core_messaging_rest
 )
 

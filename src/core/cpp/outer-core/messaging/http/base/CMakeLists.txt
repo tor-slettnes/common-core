@@ -21,8 +21,9 @@ set(LIB_DEPS
 
 ### Source files in this folder
 set(SOURCES
-  http-utils.c++
+  http-base.c++
   http-client.c++
+  http-form.c++
 )
 
 ### Recepies to build the library

@@ -2,8 +2,9 @@
 System time representation extending Python-native `float`.
 
 Its purpose is to provide a dedicated, uniform, unambiguous timestamp
-representation compatible with native Python types (e.g. `time`) - but also with
-conversion methods to support additional common representations such as:
+representation compatible with native Python timestamps like those returned by
+`time.time()` - but also with conversion methods to support additional common
+representations such as:
 
  - `datetime.datetime`
  - `time.struct_time`

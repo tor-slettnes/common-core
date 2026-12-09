@@ -6,31 +6,17 @@
 //==============================================================================
 
 #pragma once
+#include "schema-store.h++"
 #include "rest-client.h++"
-#include "types/value.h++"
 
 namespace cc::sr
 {
-    using SchemaID = std::uint32_t;
-    using SchemaSubject = std::string;
-    using SchemaName = std::string;
-    using SchemaText = std::string;
-
-    struct SchemaRecord
-    {
-        SchemaID id = 0;
-        SchemaSubject subject;
-        SchemaName name;
-        core::types::Value definition;
-    };
-
-    using SchemaMap = core::types::ValueMap<SchemaName, SchemaRecord>;
-
     //--------------------------------------------------------------------------
     // SchemaRegistryClient
 
     class SchemaRegistryClient
-        : public cc::http::RESTClient,
+        : public SchemaStore,
+          public cc::http::RESTClient,
           public core::types::enable_create_shared<SchemaRegistryClient>
     {
         using This = SchemaRegistryClient;
@@ -46,25 +32,18 @@ namespace cc::sr
         std::string registry_url() const;
         void set_registry_url(const std::string &url);
 
-        SchemaRecord fetch_by_id(
-            SchemaID id) const;
+        std::shared_ptr<SchemaRecord> fetch_by_id(
+            SchemaID id) const override;
 
-        SchemaRecord fetch_by_subject(
-            const SchemaSubject &subject) const;
+        std::shared_ptr<SchemaRecord> fetch_by_subject(
+            const SchemaSubject &subject) const override;
 
-        SchemaRecord register_schema(
+        std::shared_ptr<SchemaRecord> register_schema(
             const SchemaSubject &subject,
             const core::types::Value &schema);
 
-        SchemaRecord register_schema(
+        std::shared_ptr<SchemaRecord> register_schema(
             const SchemaSubject &subject,
             const SchemaText &schema_text);
-
-    private:
-        std::string extract_name(
-            const core::types::Value &response) const;
-
-        core::types::Value extract_schema(
-            const core::types::Value &response) const;
     };
 }  // namespace cc::sr

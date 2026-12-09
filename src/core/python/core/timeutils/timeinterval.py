@@ -35,10 +35,10 @@ representations such as:
   ### Also the type persists when adding/subtracting other time deltas
   >>> ti += 60
   >>> ti
-  '1m 5s'
+  '1m 5.5s'
   >>> ti -= TimeInterval.from_milliseconds(500)
   >>> ti
-  '1m 4.5s'
+  '1m 5s'
 
   ### Convert from `timedelta` instances
   >>> ti += TimeInterval.from_value(datetime.timedelta(minutes=5))
@@ -51,13 +51,9 @@ representations such as:
   >>> ti
   `6m 30s`
 
-
   ### Convert from ISO 8601 Duration strings
   >>> TimeInterval.from_value("P3Y2M1DT23H59M59.5S")
   '3y 61d 23h 59m 59.500s'
-
-  >>> TimeInterval.from_value("P
-
 
   ### Return duration as scaled integers
   >>> ti.to_seconds()

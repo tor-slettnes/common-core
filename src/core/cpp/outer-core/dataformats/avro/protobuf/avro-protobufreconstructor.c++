@@ -13,37 +13,80 @@
 
 namespace cc::avro
 {
-    bool reconstruct_proto_from_payload(
+    void ProtoBufReconstructor::to_stream(std::ostream &stream) const
+    {
+        stream << "ProtoBufReconstructor("
+               << std::quoted(this->profile_name)
+               << ")";
+    }
+
+
+    bool ProtoBufReconstructor::reconstruct(
         const core::types::ByteVector &payload,
         google::protobuf::Message *msg,
         google::protobuf::Message *metadata)
     {
-        if (auto schema_id = sr::extract_schema_id(payload))
+        cc::sr::SchemaID schema_id;
+        core::types::ByteVector unwrapped_payload;
+        if (sr::unwrap(payload, &schema_id, &unwrapped_payload))
         {
-            return reconstruct_proto_from_tagged_payload(payload, msg, metadata);
+            return this->reconstruct_tagged(
+                schema_id,
+                unwrapped_payload,
+                msg,
+                metadata);
         }
         else
         {
-            return reconstruct_proto_from_raw_payload(payload, msg, metadata);
+            logf_debug(
+                "%s: building %s using generated schema, as no schema id is provided",
+                *this,
+                msg->GetDescriptor()->full_name(),
+                schema_id);
+
+            return this->reconstruct_untagged(
+                payload,
+                msg,
+                metadata);
         }
     }
 
-    bool reconstruct_proto_from_tagged_payload(
-        const core::types::ByteVector &payload,
+    bool ProtoBufReconstructor::reconstruct_tagged(
+        cc::sr::SchemaID schema_id,
+        const core::types::ByteVector &serialized,
         google::protobuf::Message *msg,
         google::protobuf::Message *metadata)
     {
-        if (auto serialized = sr::extract_payload(payload))
+        if (auto schema = this->get_schema_by_id(schema_id))
         {
-            return reconstruct_proto_from_raw_payload(*serialized, msg, metadata);
+            logf_debug(
+                "%s: building %s using known schema id %d",
+                *this,
+                msg->GetDescriptor()->full_name(),
+                schema_id);
+
+            return this->reconstruct_with_schema(
+                *schema,
+                serialized,
+                msg,
+                metadata);
         }
         else
         {
-            return false;
+            logf_debug(
+                "%s: building %s using generated schema, as provided schema id %d is unknown",
+                *this,
+                msg->GetDescriptor()->full_name(),
+                schema_id);
+
+            return this->reconstruct_untagged(
+                serialized,
+                msg,
+                metadata);
         }
     }
 
-    bool reconstruct_proto_from_raw_payload(
+    bool ProtoBufReconstructor::reconstruct_untagged(
         const core::types::ByteVector &payload,
         google::protobuf::Message *msg,
         google::protobuf::Message *metadata)
@@ -52,20 +95,33 @@ namespace cc::avro
             msg->GetDescriptor(),
             metadata ? metadata->GetDescriptor() : nullptr);
 
+        return this->reconstruct_with_schema(
+            schema,
+            payload,
+            msg,
+            metadata);
+    }
+
+    bool ProtoBufReconstructor::reconstruct_with_schema(
+        const SchemaWrapper &schema,
+        const core::types::ByteVector &payload,
+        google::protobuf::Message *msg,
+        google::protobuf::Message *metadata)
+    {
         CompoundValue wrapper(schema.as_avro_schema(), false);
         wrapper.set_from_serialized(payload);
 
         bool success = true;
         if (metadata)
         {
-            success &= reconstruct_proto_from_avro_value(
+            success &= this->reconstruct_from_avro_value(
                 wrapper.get_field_by_index(0, METADATA_FIELD),
                 metadata);
         }
 
         if (success && msg)
         {
-            success &= reconstruct_proto_from_avro_value(
+            success &= this->reconstruct_from_avro_value(
                 wrapper,
                 msg);
         }
@@ -73,7 +129,7 @@ namespace cc::avro
         return success;
     }
 
-    bool reconstruct_proto_from_avro_value(
+    bool ProtoBufReconstructor::reconstruct_from_avro_value(
         const CompoundValue &avro_value,
         google::protobuf::Message *msg)
     {

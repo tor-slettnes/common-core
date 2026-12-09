@@ -53,13 +53,7 @@ namespace cc::core::str
 
     std::string obfuscated(const std::string_view &s)
     {
-        static const std::string bullet = "\u2022";
-        std::stringstream ss;
-        for (const auto &c: s)
-        {
-            ss << bullet;
-        }
-        return ss.str();
+        return std::string(s.size(), '*');
     }
 
     std::string from_wstring(const std::wstring &wstr, const std::locale &loc)

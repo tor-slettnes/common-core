@@ -263,6 +263,7 @@ class MessageBuilder (LogBase):
                         inputs: dict|None = None,
                         ignore_inputs: Sequence[str] = ('self', 'cls'),
                         ignore_extras: bool = False,
+                        ignore_missing: bool = False,
                         /,
                         **kwargs) -> Message:
 
@@ -292,6 +293,7 @@ class MessageBuilder (LogBase):
             inputs,
             ignore_inputs,
             ignore_extras,
+            ignore_missing,
             **kwargs)
 
 
@@ -300,6 +302,7 @@ class MessageBuilder (LogBase):
                            inputs: dict|None = None,
                            ignore_inputs: Sequence[str] = ('self', 'cls'),
                            ignore_extras: bool = False,
+                           ignore_missing: bool = False,
                            /,
                            **kwargs) -> Message:
 
@@ -333,9 +336,20 @@ class MessageBuilder (LogBase):
         inputs = (inputs or {}) | kwargs
 
         for (field_name, field_descriptor) in message.DESCRIPTOR.fields_by_name.items():
-            input_value = inputs.pop(field_name, None)
-            if input_value is not None:
-                self.encode_field(message, field_descriptor, input_value)
+            try:
+                input_value = inputs.pop(field_name)
+            except KeyError:
+                if not ignore_missing and not self.is_field_optional(field_descriptor):
+                    raise AttributeError(
+                        "Message %s field %r not found in input map: %s"%(
+                            message.DESCRIPTOR.full_name,
+                            field_name,
+                            inputs,
+                        )
+                    ) from None
+            else:
+                if input_value is not None:
+                    self.encode_field(message, field_descriptor, input_value)
 
         if not ignore_extras:
             if extra_inputs := set(inputs) - set(ignore_inputs):
@@ -375,7 +389,7 @@ class MessageBuilder (LogBase):
             try:
                 input_value = getattr(container, field_name)
             except AttributeError:
-                if not ignore_missing:
+                if not ignore_missing and not self.is_field_optional(field_descriptor):
                     raise AttributeError(
                         "Message %s field %r not found in %s input value: %s"%(
                             message.DESCRIPTOR.full_name,
@@ -573,6 +587,11 @@ class MessageBuilder (LogBase):
         except AttributeError:
             return fd.label == fd.LABEL_REPEATED
 
+
+    @classmethod
+    def is_field_optional(cls,
+                          fd: FieldDescriptor) -> bool:
+        return fd.has_presence
 
 
     message_encoders = {

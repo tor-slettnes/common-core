@@ -20,7 +20,7 @@ namespace cc::platform::upgrade::native
     PackageSource URLPackageIndex::package_source(const std::string &package_name) const
     {
         std::string base_url = this->url.substr(0, this->url.rfind("/")) + "/";
-        return {cc::http::join_urls(base_url, package_name)};
+        return {cc::http::HTTPBase::join_urls(base_url, package_name)};
     }
 
     PackageCatalogue URLPackageIndex::scan()

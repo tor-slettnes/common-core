@@ -10,7 +10,6 @@
 #include "platform/keycrypt.h++"
 #include "logging/logging.h++"
 
-
 namespace cc::kafka
 {
     Endpoint::Endpoint(const std::string &endpoint_type,
@@ -57,9 +56,12 @@ namespace cc::kafka
             if (core::platform::keycrypt->is_keycrypt_blob(s))
             {
                 s = core::platform::keycrypt->extract_and_decrypt(s);
+                this->set_config(key, s, core::str::obfuscated(s));
             }
-
-            this->set_config(key, s);
+            else
+            {
+                this->set_config(key, s);
+            }
         }
     }
 
@@ -83,6 +85,19 @@ namespace cc::kafka
         return RdKafka::Conf::create(RdKafka::Conf::CONF_TOPIC);
     }
 
+    std::vector<RdKafka::Topic *> Endpoint::add_topics(
+        const std::vector<std::string> &names,
+        const core::types::KeyValueMap &topic_settings)
+    {
+        std::vector<RdKafka::Topic *> topics;
+        topics.reserve(names.size());
+        for (const std::string &topic : names)
+        {
+            topics.push_back(this->add_topic(topic, topic_settings));
+        }
+        return topics;
+    }
+
     RdKafka::Topic *Endpoint::add_topic(const std::string &name,
                                         const core::types::KeyValueMap &topic_settings)
     {
@@ -91,6 +106,7 @@ namespace cc::kafka
         for (const auto &[key, value] : topic_settings)
         {
             this->check(conf->set(key, value.as_string(), errstr),
+                        core::str::format("topic %r", name),
                         key,
                         value.as_string(),
                         errstr);
@@ -134,16 +150,13 @@ namespace cc::kafka
         std::map<std::string, std::string> kvmap;
         if (auto *plist = this->conf()->dump())
         {
-            for (auto it = plist->begin(); it != plist->end(); it++)
+            auto it = plist->begin();
+            while (it != plist->end())
             {
-                std::string key = *it++;
+                auto key_it = it++;
                 if (it != plist->end())
                 {
-                    std::string value =
-                        key.find("pass") != std::string::npos
-                            ? "*****"s
-                            : *it;
-                    kvmap.insert_or_assign(std::move(key), std::move(value));
+                    kvmap.insert_or_assign(*key_it, *it++);
                 }
             }
         }
@@ -200,6 +213,7 @@ namespace cc::kafka
     }
 
     void Endpoint::check(RdKafka::Conf::ConfResult result,
+                         const std::string &scope,
                          const std::string &key,
                          const std::string &value,
                          const std::string &errstr) const
@@ -207,20 +221,26 @@ namespace cc::kafka
         switch (result)
         {
         case RdKafka::Conf::CONF_OK:
-            logf_debug("Applied Kafka setting: %s = %r",
+            logf_debug("%s: Applied %s setting: %s = %r",
+                       *this,
+                       scope,
                        key,
                        value);
             break;
 
         case RdKafka::Conf::CONF_INVALID:
-            logf_error("Invalid Kakfa setting: %s = %r: %s",
+            logf_error("%s: Invalid %s setting: %s = %r: %s",
+                       *this,
+                       scope,
                        key,
                        value,
                        errstr);
             break;
 
         case RdKafka::Conf::CONF_UNKNOWN:
-            logf_error("Unknown Kakfa setting: %s = %r: %s",
+            logf_error("%s: Unknown %s setting: %s = %r: %s",
+                       *this,
+                       scope,
                        key,
                        value,
                        errstr);

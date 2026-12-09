@@ -15,8 +15,7 @@
 
 namespace cc::core
 {
-    /// Generic settings store to read/write configuration values from/to .json files.
-    ///
+    /// Generic settings store to hold values obtained from `.json` or `.yaml` files.
     ///
     /// Usage:
     ///   * Create a new SettingsStore object, and load values from

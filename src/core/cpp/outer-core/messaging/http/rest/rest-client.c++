@@ -35,7 +35,7 @@ namespace cc::http
         const core::dt::Duration &retry_interval,
         ResponseCode *response_code) const
     {
-        std::string location = join_path_query(path, query);
+        std::string location = This::join_path_query(path, query);
         std::stringstream response_stream;
         std::string content_type;
         bool done = false;
@@ -83,7 +83,7 @@ namespace cc::http
         bool fail_on_error,
         ResponseCode *response_code) const
     {
-        std::string location = join_path_query(path, query);
+        std::string location = This::join_path_query(path, query);
         return core::json::fast_reader.read_stream(
             this->get(location, this->content_type, fail_on_error, response_code));
     }
@@ -95,7 +95,7 @@ namespace cc::http
         bool fail_on_error,
         ResponseCode *response_code) const
     {
-        std::string location = join_path_query(path, query);
+        std::string location = This::join_path_query(path, query);
         return this->put_json(location, data, fail_on_error, response_code);
     }
 
@@ -153,7 +153,7 @@ namespace cc::http
         bool fail_on_error,
         ResponseCode *response_code) const
     {
-        std::string location = join_path_query(path, query);
+        std::string location = This::join_path_query(path, query);
         return core::json::fast_reader.read_stream(
             this->del(location, this->content_type, fail_on_error, response_code));
     }

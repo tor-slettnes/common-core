@@ -35,7 +35,7 @@ namespace cc::sr
         this->settings()->save();
     }
 
-    SchemaRecord SchemaRegistryClient::fetch_by_id(
+    std::shared_ptr<SchemaRecord> SchemaRegistryClient::fetch_by_id(
         SchemaID id) const
     {
         std::string rel_path = core::str::expand(
@@ -47,14 +47,14 @@ namespace cc::sr
         core::types::Value response = this->get_json(rel_path);
         core::types::Value schema = this->extract_schema(response);
 
-        return {
-            .id = id,
-            .name = this->extract_name(schema),
-            .definition = schema,
-        };
+        return SchemaRecord::create_shared(
+            id,                          // id
+            "",                          // subject
+            this->extract_name(schema),  // name
+            schema);                     // definition
     }
 
-    SchemaRecord SchemaRegistryClient::fetch_by_subject(
+    std::shared_ptr<SchemaRecord> SchemaRegistryClient::fetch_by_subject(
         const SchemaSubject &subject) const
     {
         std::string rel_path = core::str::expand(
@@ -65,22 +65,22 @@ namespace cc::sr
 
         core::types::Value response = this->get_json(rel_path);
         core::types::Value schema = this->extract_schema(response);
-        return {
-            .id = response.get("id").as_uint32(),
-            .subject = response.get("subject").to_string(),
-            .name = this->extract_name(schema),
-            .definition = schema,
-        };
+
+        return SchemaRecord::create_shared(
+            response.get("id").as_uint32(),       // id
+            response.get("subject").to_string(),  // subject
+            this->extract_name(schema),           // name
+            schema);                              // definition
     }
 
-    SchemaRecord SchemaRegistryClient::register_schema(
+    std::shared_ptr<SchemaRecord> SchemaRegistryClient::register_schema(
         const SchemaSubject &subject,
         const core::types::Value &schema)
     {
         return this->register_schema(subject, core::json::writer.encoded(schema));
     }
 
-    SchemaRecord SchemaRegistryClient::register_schema(
+    std::shared_ptr<SchemaRecord> SchemaRegistryClient::register_schema(
         const SchemaSubject &subject,
         const SchemaText &schema_text)
     {
@@ -97,36 +97,11 @@ namespace cc::sr
         core::types::Value response = this->post_json(rel_path, request);
         core::types::Value schema = this->extract_schema(response);
 
-        return {
-            .id = response.get("id").as_uint32(),
-            .subject = subject,
-            .name = this->extract_name(schema),
-            .definition = schema,
-        };
-    }
-
-    std::string SchemaRegistryClient::extract_name(
-        const core::types::Value &schema) const
-    {
-        std::vector<std::string> parts = {
-            schema.get("namespace").to_string(),
-            schema.get("name").to_string(),
-        };
-        return core::str::join(parts, ".");
-    }
-
-    core::types::Value SchemaRegistryClient::extract_schema(
-        const core::types::Value &response) const
-    {
-        core::types::Value schema = response.get("schema");
-        if (schema.is_string())
-        {
-            return core::json::reader.decoded(schema.as_string());
-        }
-        else
-        {
-            return schema;
-        }
+        return SchemaRecord::create_shared(
+            response.get("id").as_uint32(),  // id
+            subject,                         // subject
+            this->extract_name(schema),      // name
+            schema);                         // definition
     }
 
 }  // namespace cc::sr

@@ -36,8 +36,7 @@ namespace cc::kafka
     protected:
         void init_consumer_properties(
             const std::string &client_id,
-            const std::optional<std::string> &group_id,
-            const std::optional<std::string> &reset_policy);
+            const std::optional<std::string> &group_id);
 
         void init_handle();
         RdKafka::KafkaConsumer *handle() override;
@@ -70,6 +69,7 @@ namespace cc::kafka
     protected:
         void set_consumer_key(const std::optional<std::string> &key);
         const std::optional<std::string> &consumer_key() const;
+        core::types::KeyValueMap topic_settings() const;
 
     private:
         HeaderMap extract_headers(
@@ -83,6 +83,7 @@ namespace cc::kafka
         std::thread consumer_thread_;
         bool keep_consuming_;
         std::optional<std::string> consumer_key_;
+        std::optional<std::string> reset_policy_;
         DeliveryReportCapture dr_capture_;
     };
 }  // namespace cc::kafka

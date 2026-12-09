@@ -6,6 +6,7 @@
 //==============================================================================
 
 #include "http-client.h++"
+#include "http-form.h++"
 #include "platform/symbols.h++"
 #include "platform/init.h++"
 #include "status/exceptions.h++"
@@ -20,27 +21,8 @@ namespace cc::http
 {
     HTTPClient::HTTPClient(const std::string &base_url,
                            bool verify_cert)
-        : base_url_(base_url),
-          verify_cert_(verify_cert)
+        : Super(base_url, verify_cert)
     {
-    }
-
-    HTTPClient::~HTTPClient()
-    {
-        for (const auto &[thread_id, handle] : this->handles_)
-        {
-            curl_easy_cleanup(handle);
-        }
-    }
-
-    std::string HTTPClient::base_url() const
-    {
-        return this->base_url_;
-    }
-
-    std::string HTTPClient::url(const std::string &rel) const
-    {
-        return join_urls(this->base_url(), rel);
     }
 
     //======================================================================
@@ -58,10 +40,11 @@ namespace cc::http
         return content;
     }
 
-    std::stringstream HTTPClient::get(const std::string &location,
-                                      const std::string &expected_content_type,
-                                      bool fail_on_error,
-                                      ResponseCode *response_code) const
+    std::stringstream HTTPClient::get(
+        const std::string &location,
+        const std::string &expected_content_type,
+        bool fail_on_error,
+        ResponseCode *response_code) const
     {
         std::string content_type;
         std::stringstream stream;
@@ -70,12 +53,13 @@ namespace cc::http
         return stream;
     }
 
-    bool HTTPClient::get(const std::string &location,
-                         std::string *content_type,
-                         std::ostream *header_stream,
-                         std::ostream *content_stream,
-                         bool fail_on_error,
-                         ResponseCode *response_code) const
+    bool HTTPClient::get(
+        const std::string &location,
+        std::string *content_type,
+        std::ostream *header_stream,
+        std::ostream *content_stream,
+        bool fail_on_error,
+        ResponseCode *response_code) const
     {
         return this->get(location,
                          content_type,
@@ -85,12 +69,13 @@ namespace cc::http
                          response_code);
     }
 
-    bool HTTPClient::get(const std::string &location,
-                         std::string *content_type,
-                         const ReceiveFunction &header_receiver,
-                         const ReceiveFunction &content_receiver,
-                         bool fail_on_error,
-                         ResponseCode *response_code) const
+    bool HTTPClient::get(
+        const std::string &location,
+        std::string *content_type,
+        const ReceiveFunction &header_receiver,
+        const ReceiveFunction &content_receiver,
+        bool fail_on_error,
+        ResponseCode *response_code) const
     {
         std::string url = this->url(location);
         CURL *handle = this->handle();
@@ -114,13 +99,14 @@ namespace cc::http
     //======================================================================
     // put()
 
-    std::stringstream HTTPClient::put(const std::string &location,
-                                      const std::string &content_type,
-                                      std::istream &upload_data,
-                                      const std::optional<std::size_t> &upload_size,
-                                      const std::string &expected_content_type,
-                                      bool fail_on_error,
-                                      ResponseCode *response_code) const
+    std::stringstream HTTPClient::put(
+        const std::string &location,
+        const std::string &content_type,
+        std::istream &upload_data,
+        const std::optional<std::size_t> &upload_size,
+        const std::string &expected_content_type,
+        bool fail_on_error,
+        ResponseCode *response_code) const
     {
         std::string received_content_type;
         std::stringstream received_content_stream;
@@ -138,15 +124,16 @@ namespace cc::http
         return received_content_stream;
     }
 
-    bool HTTPClient::put(const std::string &location,
-                         const std::string &content_type,
-                         std::istream &upload_stream,
-                         const std::optional<std::size_t> &upload_size,
-                         std::string *received_content_type,
-                         std::ostream *received_header_stream,
-                         std::ostream *received_content_stream,
-                         bool fail_on_error,
-                         ResponseCode *response_code) const
+    bool HTTPClient::put(
+        const std::string &location,
+        const std::string &content_type,
+        std::istream &upload_stream,
+        const std::optional<std::size_t> &upload_size,
+        std::string *received_content_type,
+        std::ostream *received_header_stream,
+        std::ostream *received_content_stream,
+        bool fail_on_error,
+        ResponseCode *response_code) const
     {
         return this->put(location,
                          content_type,
@@ -159,15 +146,16 @@ namespace cc::http
                          response_code);
     }
 
-    bool HTTPClient::put(const std::string &location,
-                         const std::string &content_type,
-                         const SendFunction &sender,
-                         const std::optional<std::size_t> &upload_size,
-                         std::string *received_content_type,
-                         const ReceiveFunction &header_receiver,
-                         const ReceiveFunction &content_receiver,
-                         bool fail_on_error,
-                         ResponseCode *response_code) const
+    bool HTTPClient::put(
+        const std::string &location,
+        const std::string &content_type,
+        const SendFunction &sender,
+        const std::optional<std::size_t> &upload_size,
+        std::string *received_content_type,
+        const ReceiveFunction &header_receiver,
+        const ReceiveFunction &content_receiver,
+        bool fail_on_error,
+        ResponseCode *response_code) const
     {
         ResponseCode response = 0;
         std::string url = this->url(location);
@@ -239,15 +227,16 @@ namespace cc::http
         return ok;
     }
 
-    //======================================================================
+    //==========================================================================
     // post()
 
-    std::stringstream HTTPClient::post(const std::string &location,
-                                       const std::string &content_type,
-                                       const std::string &data,
-                                       const std::string &expected_content_type,
-                                       bool fail_on_error,
-                                       ResponseCode *response_code) const
+    std::stringstream HTTPClient::post(
+        const std::string &location,
+        const std::string &content_type,
+        const std::string &data,
+        const std::string &expected_content_type,
+        bool fail_on_error,
+        ResponseCode *response_code) const
     {
         std::string received_content_type;
         std::stringstream received_content_stream;
@@ -260,18 +249,23 @@ namespace cc::http
                    fail_on_error,             // fail_on_error
                    response_code);            // response_code
 
-        this->check_content_type(location, received_content_type, expected_content_type);
+        this->check_content_type(
+            location,
+            received_content_type,
+            expected_content_type);
+
         return received_content_stream;
     }
 
-    bool HTTPClient::post(const std::string &location,
-                          const std::string &content_type,
-                          const std::string &data,
-                          std::string *received_content_type,
-                          std::ostream *received_header_stream,
-                          std::ostream *received_content_stream,
-                          bool fail_on_error,
-                          ResponseCode *response_code) const
+    bool HTTPClient::post(
+        const std::string &location,
+        const std::string &content_type,
+        const std::string &data,
+        std::string *received_content_type,
+        std::ostream *received_header_stream,
+        std::ostream *received_content_stream,
+        bool fail_on_error,
+        ResponseCode *response_code) const
     {
         return this->post(location,
                           content_type,
@@ -283,14 +277,15 @@ namespace cc::http
                           response_code);
     }
 
-    bool HTTPClient::post(const std::string &location,
-                          const std::string &content_type,
-                          const std::string &data,
-                          std::string *received_content_type,
-                          const ReceiveFunction &header_receiver,
-                          const ReceiveFunction &content_receiver,
-                          bool fail_on_error,
-                          ResponseCode *response_code) const
+    bool HTTPClient::post(
+        const std::string &location,
+        const std::string &content_type,
+        const std::string &data,
+        std::string *received_content_type,
+        const ReceiveFunction &header_receiver,
+        const ReceiveFunction &content_receiver,
+        bool fail_on_error,
+        ResponseCode *response_code) const
     {
         ResponseCode response = 0;
         std::string url = this->url(location);
@@ -352,10 +347,11 @@ namespace cc::http
         return ok;
     }
 
-    std::stringstream HTTPClient::del(const std::string &location,
-                                      const std::string &expected_content_type,
-                                      bool fail_on_error,
-                                      ResponseCode *response_code) const
+    std::stringstream HTTPClient::del(
+        const std::string &location,
+        const std::string &expected_content_type,
+        bool fail_on_error,
+        ResponseCode *response_code) const
     {
         std::string content_type;
         std::stringstream stream;
@@ -364,12 +360,13 @@ namespace cc::http
         return stream;
     }
 
-    bool HTTPClient::del(const std::string &location,
-                         std::string *content_type,
-                         std::ostream *header_stream,
-                         std::ostream *content_stream,
-                         bool fail_on_error,
-                         ResponseCode *response_code) const
+    bool HTTPClient::del(
+        const std::string &location,
+        std::string *content_type,
+        std::ostream *header_stream,
+        std::ostream *content_stream,
+        bool fail_on_error,
+        ResponseCode *response_code) const
     {
         return this->del(location,
                          content_type,
@@ -379,12 +376,13 @@ namespace cc::http
                          response_code);
     }
 
-    bool HTTPClient::del(const std::string &location,
-                         std::string *content_type,
-                         const ReceiveFunction &receive_header_data,
-                         const ReceiveFunction &receive_content_data,
-                         bool fail_on_error,
-                         ResponseCode *response_code) const
+    bool HTTPClient::del(
+        const std::string &location,
+        std::string *content_type,
+        const ReceiveFunction &receive_header_data,
+        const ReceiveFunction &receive_content_data,
+        bool fail_on_error,
+        ResponseCode *response_code) const
     {
         std::string url = this->url(location);
         CURL *handle = this->handle();
@@ -406,192 +404,11 @@ namespace cc::http
                                      response_code);           // response_code
     }
 
-    bool HTTPClient::perform_request(const std::string &url,
-                                     CURL *handle,
-                                     CURLcode code,
-                                     std::string *received_content_type,
-                                     const ReceiveFunction &receive_header_data,
-                                     const ReceiveFunction &receive_content_data,
-                                     bool fail_on_error,
-                                     bool verify_cert,
-                                     ResponseCode *response_code)
+    std::shared_ptr<HTTPForm> HTTPClient::create_form() const
     {
-        ResponseCode response = 0;
-
-        if (code == CURLE_OK)
-        {
-            code = curl_easy_setopt(handle, CURLOPT_URL, url.c_str());
-        }
-
-        if (code == CURLE_OK)
-        {
-            code = curl_easy_setopt(handle, CURLOPT_WRITEFUNCTION, HTTPClient::receive);
-        }
-
-        if (code == CURLE_OK)
-        {
-            code = curl_easy_setopt(handle, CURLOPT_HEADERDATA, &receive_header_data);
-        }
-
-        if (code == CURLE_OK)
-        {
-            code = curl_easy_setopt(handle, CURLOPT_WRITEDATA, &receive_content_data);
-        }
-
-        if (code == CURLE_OK)
-        {
-            code = curl_easy_setopt(handle, CURLOPT_SSL_VERIFYPEER, verify_cert);
-        }
-
-        if (code == CURLE_OK)
-        {
-            code = curl_easy_perform(handle);
-        }
-
-        if (code != CURLE_OK)
-        {
-            throw core::exception::FailedPrecondition(
-                curl_easy_strerror(code),
-                {{"url", url},
-                 {"curl_code", code}});
-        }
-
-        code = curl_easy_getinfo(handle, CURLINFO_RESPONSE_CODE, &response);
-        logf_debug("Received response code: %s", response);
-        if (response_code)
-        {
-            *response_code = response;
-        }
-
-        if (received_content_type)
-        {
-            char *ctype = nullptr;
-            code = curl_easy_getinfo(handle, CURLINFO_CONTENT_TYPE, &ctype);
-            received_content_type->assign(ctype ? ctype : "");
-        }
-
-        if (fail_on_error && !successful_response(response))
-        {
-            throwf_args(
-                core::exception::FailedPostcondition,
-                ("Server returned response code %s", response),
-                {
-                    {"url", url},
-                    {"curl_code", code},
-                    {"response_code", response},
-                });
-        }
-
-        return successful_response(response);
-    }
-
-    bool HTTPClient::get_verify_cert() const
-    {
-        return this->verify_cert_;
-    }
-
-    void HTTPClient::check_content_type(const std::string &location,
-                                        const std::string &received_content_type,
-                                        const std::string &expected_content_type) const
-    {
-        std::string content_type = core::str::tolower(received_content_type);
-        if (!core::str::startswith(content_type + ";",
-                                   core::str::tolower(expected_content_type) + ";"))
-        {
-            throw core::exception::FailedPostcondition(
-                "Content type mismatch",
-                {
-                    {"url", this->url(location)},
-                    {"received-content-type", received_content_type},
-                    {"expected-content-type", expected_content_type},
-                });
-        }
-    }
-
-    HTTPClient::ReceiveFunction HTTPClient::stream_receiver(std::ostream *stream)
-    {
-        return [=](const char *data, std::size_t size) -> void {
-            if (stream)
-            {
-                stream->write(data, size);
-            }
-        };
-    }
-
-    HTTPClient::SendFunction HTTPClient::stream_sender(std::istream &stream)
-    {
-        return [&](char *data, std::size_t size) -> std::size_t {
-            stream.clear();
-            stream.read(data, size);
-            return stream.gcount();
-        };
-    }
-
-    std::size_t HTTPClient::receive(char *ptr, size_t item_size, size_t num_items, void *userdata)
-    {
-        auto *callback = reinterpret_cast<const ReceiveFunction *>(userdata);
-        std::size_t size = item_size * num_items;
-        try
-        {
-            if (callback && *callback)
-            {
-                (*callback)(ptr, size);
-            }
-            return size;
-        }
-        catch (...)
-        {
-            logf_notice("Failed to receive %d bytes using HTTP receive function: %s",
-                        size,
-                        std::current_exception());
-            return 0;
-        }
-    }
-
-    std::size_t HTTPClient::send(char *ptr, size_t item_size, size_t num_items, void *userdata)
-    {
-        auto *callback = reinterpret_cast<const SendFunction *>(userdata);
-        std::size_t size = item_size * num_items;
-        try
-        {
-            if (callback && *callback)
-            {
-                return (*callback)(ptr, size);
-            }
-            else
-            {
-                return 0;
-            }
-        }
-        catch (...)
-        {
-            logf_notice("Failed to send %d bytes using HTTP send function: %s",
-                        size,
-                        std::current_exception());
-            return CURL_READFUNC_ABORT;
-        }
-    }
-
-    CURL *HTTPClient::handle() const
-    {
-        auto mtx = const_cast<std::mutex *>(&this->mtx_);
-
-        std::scoped_lock lck(*mtx);
-        std::thread::id thread_id = std::this_thread::get_id();
-        try
-        {
-            // Renew an existing CURL handle
-            CURL *handle = this->handles_.at(thread_id);
-            curl_easy_reset(handle);
-            return handle;
-        }
-        catch (const std::out_of_range &)
-        {
-            // This thread has not performed any prior requests; create a new handle.
-            auto handles = const_cast<HandleMap *>(&this->handles_);
-            auto [it, inserted] = handles->insert_or_assign(thread_id, curl_easy_init());
-            return it->second;
-        }
+        return std::make_shared<HTTPForm>(
+            this->base_url(),
+            this->get_verify_cert());
     }
 
 }  // namespace cc::http

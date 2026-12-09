@@ -6,41 +6,21 @@
 //==============================================================================
 
 #pragma once
-#include "http-utils.h++"
-#include "types/valuemap.h++"
-#include "logging/logging.h++"
-
-#include <curl/curl.h>
-
-#include <sstream>
-#include <thread>
+#include "http-base.h++"
+#include "http-form.h++"
 
 namespace cc::http
 {
-    using URL = std::string;
-    using ResponseCode = long;
-    using Header = std::unordered_multimap<std::string, std::string>;
-
-    define_log_scope("http");
-
-    class HTTPClient
+    class HTTPClient : public HTTPBase
     {
         using This = HTTPClient;
-        using HandleMap = std::unordered_map<std::thread::id, CURL *>;
-
-    public:
-        using ReceiveFunction = std::function<void(const char *, std::size_t)>;
-        using SendFunction = std::function<std::size_t(char *, std::size_t)>;
+        using Super = HTTPBase;
 
     public:
         HTTPClient(const URL &base_url = {},
                    bool verify_cert = true);
-        virtual ~HTTPClient();
 
     public:
-        virtual std::string base_url() const;
-        virtual std::string url(const std::string &rel) const;
-
         //======================================================================
         // get()
 
@@ -146,38 +126,11 @@ namespace cc::http
                  bool fail_on_error = false,
                  ResponseCode *response_code = nullptr) const;
 
-    protected:
-        virtual bool get_verify_cert() const;
 
-        void check_content_type(
-            const std::string &location,
-            const std::string &received_content_type,
-            const std::string &expected_content_type) const;
+        //======================================================================
+        // form submission
 
-    private:
-        static bool perform_request(
-            const std::string &url,
-            CURL *handle,
-            CURLcode code,
-            std::string *received_content_type,
-            const ReceiveFunction &receive_header_data,
-            const ReceiveFunction &receive_content_data,
-            bool fail_on_error,
-            bool verify_cert,
-            ResponseCode *response_code);
-
-        static ReceiveFunction stream_receiver(std::ostream *stream);
-        static SendFunction stream_sender(std::istream &stream);
-
-        static std::size_t receive(char *ptr, size_t item_size, size_t num_items, void *userdata);
-        static std::size_t send(char *ptr, size_t item_size, size_t num_items, void *userdata);
-        CURL *handle() const;
-
-    private:
-        std::string base_url_;
-        bool verify_cert_;
-        std::mutex mtx_;
-        HandleMap handles_;
+        std::shared_ptr<HTTPForm> create_form() const;
     };
 
 }  // namespace cc::http

@@ -15,10 +15,12 @@ set(PKG_DEPS
 ### Library dependencies.
 set(LIB_DEPS
   cc_core_common
+  cc_core_schema_wrapper
 )
 
 set(SOURCES
   avro-schemabuilder.c++
+  avro-schemastore.c++
   avro-valuemethods.c++
   avro-basevalue.c++
   avro-compoundvalue.c++

@@ -49,8 +49,7 @@ namespace cc::core::signal
         {
             std::scoped_lock lck(this->signal_mtx);
             if (!this->caching() ||
-                !this->cached_ ||
-                !core::types::equivalent(value, this->cached_))
+                !core::types::equivalent(value, this->get_cached()))
             {
                 this->emit(value);
                 return true;

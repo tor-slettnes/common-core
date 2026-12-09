@@ -25,9 +25,10 @@ namespace cc::kafka
           shutdown_timeout_(
               this->setting(SETTING_SHUTDOWN_TIMEOUT, DEFAULT_SHUTDOWN_TIMEOUT)
                   .as_duration()),
-          keep_consuming_(false)
+          keep_consuming_(false),
+          reset_policy_(reset_policy)
     {
-        this->init_consumer_properties(client_id, group_id, reset_policy);
+        this->init_consumer_properties(client_id, group_id);
     }
 
     ConsumerBase::~ConsumerBase()
@@ -54,17 +55,12 @@ namespace cc::kafka
 
     void ConsumerBase::init_consumer_properties(
         const std::string &client_id,
-        const std::optional<std::string> &group_id,
-        const std::optional<std::string> &reset_policy)
+        const std::optional<std::string> &group_id)
     {
         this->set_config("client.id", client_id);
         if (group_id || !this->get_config("group.id"))
         {
             this->set_config("group.id", group_id.value_or(client_id));
-        }
-        if (reset_policy)
-        {
-            this->set_config("auto.offset.reset", reset_policy.value());
         }
     }
 
@@ -98,6 +94,8 @@ namespace cc::kafka
     void ConsumerBase::subscribe(
         const std::vector<std::string> &topics)
     {
+        this->add_topics(topics, this->topic_settings());
+
         RdKafka::ErrorCode error_code = this->handle()->subscribe(topics);
 
         this->check(
@@ -140,7 +138,8 @@ namespace cc::kafka
     {
         while (this->keep_consuming_)
         {
-            if (RdKafka::Message *message = this->handle()->consume(2000))
+            if (RdKafka::Message *message = this->handle()->consume(
+                    core::dt::to_milliseconds(this->shutdown_timeout_)))
             {
                 switch (message->err())
                 {
@@ -218,6 +217,18 @@ namespace cc::kafka
     const std::optional<std::string> &ConsumerBase::consumer_key() const
     {
         return this->consumer_key_;
+    }
+
+    core::types::KeyValueMap ConsumerBase::topic_settings() const
+    {
+        core::types::KeyValueMap settings;
+        if (this->reset_policy_)
+        {
+            settings.insert_or_assign(
+                "auto.offset.reset",
+                this->reset_policy_.value());
+        }
+        return settings;
     }
 
     Endpoint::HeaderMap ConsumerBase::extract_headers(
