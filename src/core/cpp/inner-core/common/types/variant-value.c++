@@ -565,6 +565,9 @@ namespace cc::core::types
         case ValueType::KVMAP:
             return this->get<KeyValueMapPtr>()->values_ptr();
 
+        case ValueType::BYTEVECTOR:
+            return ValueList::create_shared_from(this->get<ByteVector>());
+
         case ValueType::COMPLEX:
             std::make_shared<ValueList>(ValueList{this->as_real(), this->as_imag()});
 
@@ -1531,7 +1534,7 @@ namespace cc::core::types
             break;
 
         case ValueType::BYTEVECTOR:
-            stream << this->get<ByteVector>();
+            this->get<ByteVector>().print_summary(stream);
             break;
 
         case ValueType::TIMEPOINT:
@@ -1606,9 +1609,11 @@ namespace cc::core::types
     Value Value::from_literal(const std::string_view &literal)
     {
         static const std::regex rx_null("^(null|NULL|None)?$");
-        static const std::regex rx_bytevector("^(['\"]?)%[[:alnum:]\\+/]+={0,2}%?\\1$");
+        static const std::regex rx_bytevector("^(['\"]?)%([[:alnum:]\\+/]+={0,2})%?\\1$");
         static const std::regex rx_literal_string("(['\"])((?:\\\\.|[^\\\\\\r\\n])*)\\1");
         static const std::regex rx_composite("^(?:\\{.*\\}|\\[.*\\])$");
+
+        std::match_results<std::string_view::const_iterator> match;
 
         if (literal.empty())
         {
@@ -1646,9 +1651,9 @@ namespace cc::core::types
         {
             return {};
         }
-        else if (std::regex_match(literal.begin(), literal.end(), rx_bytevector))
+        else if (std::regex_match(literal.begin(), literal.end(), match, rx_bytevector))
         {
-            return ByteVector::from_base64(str::unquoted(literal).substr(1));
+            return ByteVector::from_base64(match.str(2));
         }
         else if (std::regex_match(literal.begin(), literal.end(), rx_literal_string))
         {

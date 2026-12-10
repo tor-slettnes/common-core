@@ -54,6 +54,22 @@ namespace cc::core::types
         }
     }
 
+    void ByteVector::print_summary(std::ostream &stream) const
+    {
+        stream << "("
+               << this->size()
+               << " bytes: "
+               << this->to_hex(false, 2, 20)
+               << ")";
+    }
+
+    std::string ByteVector::summary() const noexcept
+    {
+        std::stringstream ss;
+        this->print_summary(ss);
+        return ss.str();
+    }
+
     std::string_view ByteVector::stringview() const noexcept
     {
         return std::string_view(reinterpret_cast<const char *>(this->data()),

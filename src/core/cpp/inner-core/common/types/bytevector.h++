@@ -44,6 +44,14 @@ namespace cc::core::types
         void to_stream(std::ostream &stream) const override;
 
         /// @return
+        ///     Print summary of this instance
+        void print_summary(std::ostream &stream) const;
+
+        /// @return
+        ///     Printable summary of this instance
+        std::string summary() const noexcept;
+
+        /// @return
         ///     string_view of data in this array
         std::string_view stringview() const noexcept;
 
