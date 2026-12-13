@@ -42,19 +42,12 @@ namespace cc::core::platform
         }
     }
 
-    types::TaggedValueList ExitStatus::as_tvlist() const
+    void ExitStatus::to_tvlist(types::TaggedValueList *tvlist) const
     {
-        core::types::TaggedValueList tvlist;
-        tvlist.append_if(this->exit_code() != 0, "code", this->exit_code());
-        tvlist.append_if(this->exit_signal() != 0, "signal", this->exit_signal());
-        tvlist.append_if(!this->symbol().empty(), "symbol", this->symbol());
-        tvlist.append_if(!this->text().empty(), "text", this->text());
-        return tvlist;
-    }
-
-    void ExitStatus::to_stream(std::ostream &stream) const
-    {
-        stream << this->as_tvlist();
+        tvlist->append_if(this->exit_code() != 0, "code", this->exit_code());
+        tvlist->append_if(this->exit_signal() != 0, "signal", this->exit_signal());
+        tvlist->append_if(!this->symbol().empty(), "symbol", this->symbol());
+        tvlist->append_if(!this->text().empty(), "text", this->text());
     }
 
     //==========================================================================
@@ -167,30 +160,22 @@ namespace cc::core::platform
         }
     }
 
-    types::TaggedValueList InvocationResult::as_tvlist() const
+    void InvocationResult::to_tvlist(types::TaggedValueList *tvlist) const
     {
-        core::types::TaggedValueList tvlist;
-        if (this->status)
-        {
-            tvlist.emplace_back("status", this->status->as_tvlist());
-        }
-        else
-        {
-            tvlist.emplace_back("status", "success");
-        }
+        tvlist->emplace_back(
+            "status",
+            this->status ? this->status->as_tvlist()
+                         : types::Value("success"));
 
-        tvlist.append_if(this->stdout_size() > 0,
-                         "stdout",
-                         this->stdout_text());
-        tvlist.append_if(this->stderr_size() > 0,
-                         "stderr",
-                         this->stderr_size());
-        return tvlist;
-    }
+        tvlist->append_if(
+            this->stdout_size() > 0,
+            "stdout",
+            this->stdout_text());
 
-    void InvocationResult::to_stream(std::ostream &stream) const
-    {
-        stream << this->as_tvlist();
+        tvlist->append_if(
+            this->stderr_size() > 0,
+            "stderr",
+            this->stderr_size());
     }
 
     //==========================================================================

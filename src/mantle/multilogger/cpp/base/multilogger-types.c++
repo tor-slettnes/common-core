@@ -65,8 +65,8 @@ namespace cc::platform::multilogger
         tvlist.append_if(spec.contract_id.has_value(),
                          "contract_id",
                          spec.contract_id.value_or(""));
-        tvlist.to_stream(stream);
-        return stream;
+
+        return stream << tvlist;
     }
 
 }  // namespace cc::platform::multilogger

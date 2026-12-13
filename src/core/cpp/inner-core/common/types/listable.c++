@@ -49,7 +49,12 @@ namespace cc::core::types
 
     void Listable::to_stream(std::ostream &stream) const
     {
-        this->as_tvlist().to_stream(stream);
+        this->as_tvlist().stream_to(stream, false);
+    }
+
+    void Listable::to_literal_stream(std::ostream &stream) const
+    {
+        this->as_tvlist().stream_to(stream, true);
     }
 
     TaggedValueList Listable::as_tvlist() const

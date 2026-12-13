@@ -429,13 +429,16 @@ namespace cc::core::types
         }
     }
 
-    void KeyValueMap::to_stream(std::ostream &stream) const
+    void KeyValueMap::stream_to(
+        std::ostream &stream,
+        bool literal) const
     {
-        this->to_stream(stream, "{", ", ", ": ", "}");
+        this->stream_to(stream, literal, "{", ", ", ": ", "}");
     }
 
-    void KeyValueMap::to_stream(
+    void KeyValueMap::stream_to(
         std::ostream &stream,
+        bool literal,
         const std::string &prefix,
         const std::string &infix,
         const std::string &kvsep,
@@ -454,7 +457,7 @@ namespace cc::core::types
                 comma = true;
             }
             stream << key << kvsep;
-            value.to_literal_stream(stream);
+            value.stream_to(stream, literal);
         }
         stream << postfix;
     }

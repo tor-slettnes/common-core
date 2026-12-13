@@ -147,7 +147,7 @@ namespace cc::core::status
         core::types::KeyValueMap attributes = this->attributes().filtered();
         if (attributes.size())
         {
-            attributes.to_stream(stream, " (", ", ", "=", ")");
+            attributes.stream_to(stream, false, " (", ", ", "=", ")");
         }
     }
 

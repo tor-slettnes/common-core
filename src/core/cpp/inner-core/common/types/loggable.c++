@@ -141,18 +141,13 @@ namespace cc::core::types
         }
     }
 
-    void Loggable::to_stream(std::ostream &stream) const
-    {
-        this->to_literal_stream(stream);
-    }
-
     void Loggable::to_literal_stream(std::ostream &stream) const
     {
         stream << "["
                << this->name()
                << "] ";
 
-        this->as_tvlist().to_stream(stream, "", ", ", "");
+        this->as_tvlist().stream_to(stream, true, "", ", ", "");
     }
 
 }  // namespace cc::core::types

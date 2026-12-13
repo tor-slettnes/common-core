@@ -496,14 +496,7 @@ namespace cc::core::str
     void Formatter::appendvalue(const types::Streamable &value,
                                 const Modifiers &modifiers)
     {
-        if (modifiers.quoted)
-        {
-            value.to_literal_stream(this->stream);
-        }
-        else
-        {
-            value.to_stream(this->stream);
-        }
+        value.stream_to(this->stream, modifiers.quoted);
     }
 
     void Formatter::check() const

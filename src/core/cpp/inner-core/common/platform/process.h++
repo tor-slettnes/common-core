@@ -9,7 +9,7 @@
 #include "provider.h++"
 #include "path.h++"
 #include "types/platform.h++"
-#include "types/streamable.h++"
+#include "types/listable.h++"
 
 #include <string>
 #include <vector>
@@ -33,7 +33,7 @@ namespace cc::core::platform
     //==========================================================================
     // ExitStatus
 
-    class ExitStatus : public core::types::Streamable
+    class ExitStatus : public core::types::Listable
     {
     public:
         using ptr = std::shared_ptr<ExitStatus>;
@@ -45,10 +45,9 @@ namespace cc::core::platform
         virtual bool success() const = 0;
         virtual std::string symbol() const = 0;
         virtual std::string text() const = 0;
-        virtual types::TaggedValueList as_tvlist() const;
 
     protected:
-        void to_stream(std::ostream &stream) const override;
+        void to_tvlist(types::TaggedValueList *tvlist) const;
     };
 
     //==========================================================================
@@ -79,7 +78,7 @@ namespace cc::core::platform
     //==========================================================================
     // InvocationResult
 
-    class InvocationResult : public core::types::Streamable
+    class InvocationResult : public core::types::Listable
     {
     public:
         InvocationResult(PID pid = {},
@@ -96,10 +95,7 @@ namespace cc::core::platform
         std::ios::pos_type stdout_size() const;
         std::ios::pos_type stderr_size() const;
 
-        types::TaggedValueList as_tvlist() const;
-
-    protected:
-        void to_stream(std::ostream &stream) const override;
+        void to_tvlist(types::TaggedValueList *tvlist) const;
 
     public:
         PID pid = 0;

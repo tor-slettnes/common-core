@@ -71,7 +71,6 @@ namespace cc::platform::vfs
         Path remove_filename() const;
         fs::path filename() const;
 
-        void to_literal_stream(std::ostream &stream) const override;
         void to_stream(std::ostream &stream) const override;
         void to_tvlist(core::types::TaggedValueList *tvlist) const override;
 

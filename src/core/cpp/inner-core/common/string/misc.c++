@@ -14,6 +14,7 @@
 #include <numeric>
 #include <cwchar>
 #include <utility>  // std::move()
+#include <regex>
 
 std::string operator""_u(const char *str, std::size_t len)
 {
@@ -318,6 +319,30 @@ namespace cc::core::str
         }
     }
 
+    /// Escape and quote a string if needed.
+    std::string quoted_conditionally(
+        const std::string_view &input)
+    {
+        std::stringstream out;
+        quote_conditionally(out, input);
+        return out.str();
+    }
+
+    void quote_conditionally(
+        std::ostream &ostream,
+        const std::string_view &input)
+    {
+        if (requires_quoting(input))
+        {
+            ostream << std::quoted(input);
+        }
+        else
+        {
+            ostream << input;
+        }
+    }
+
+
     std::string escaped(
         const std::string_view &input,
         const std::unordered_set<char> &extra_escapes)
@@ -603,7 +628,15 @@ namespace cc::core::str
         }
     }
 
-    bool is_valid_symbol(const std::string &input)
+    bool requires_quoting(const std::string_view &input)
+    {
+        static std::regex rx(
+            "^[[:alnum:]\\.:\\-_/@]+$");
+
+        return !std::regex_match(input.begin(), input.end(), rx);
+    }
+
+    bool is_valid_symbol(const std::string_view &input)
     {
         return (
             (input.size() > 0) &&
@@ -616,30 +649,41 @@ namespace cc::core::str
                 }));
     }
 
-    bool is_unicode_text(const std::string &input)
+    bool is_unicode_text(const std::string_view &input)
     {
         return (input.compare(0, UNICODE_BOM.length(), UNICODE_BOM) == 0);
     }
 
     std::string to_unicode_text(
-        const std::string &input)
+        const std::string_view &input)
     {
-        return is_unicode_text(input)
-                 ? input
-                 : (UNICODE_BOM + input);
+        std::stringstream out;
+        to_unicode_text(out, input);
+        return out.str();
     }
 
-    std::string stem(const std::string &string,
+    void to_unicode_text(
+        std::ostream &out,
+        const std::string_view &input)
+    {
+        if (is_unicode_text(input))
+        {
+            out << UNICODE_BOM;
+        }
+        out << input;
+    }
+
+    std::string stem(const std::string &input,
                      const std::string &separator)
     {
-        if (std::string::size_type last = string.rfind(separator);
-            last != std::string::npos)
+        if (std::string::size_type last = input.rfind(separator);
+            last != std::string_view::npos)
         {
-            return string.substr(last + 1);
+            return input.substr(last + 1);
         }
         else
         {
-            return string;
+            return input;
         }
     }
 

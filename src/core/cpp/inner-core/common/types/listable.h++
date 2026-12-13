@@ -29,6 +29,7 @@ namespace cc::core::types
 
     public:
         void to_stream(std::ostream &stream) const override;
+        void to_literal_stream(std::ostream &stream) const override;
         [[nodiscard]] TaggedValueList as_tvlist() const;
         [[nodiscard]] KeyValueMap as_kvmap() const;
         [[nodiscard]] ValueList as_valuelist() const;

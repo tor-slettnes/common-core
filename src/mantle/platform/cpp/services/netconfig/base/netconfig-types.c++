@@ -45,9 +45,15 @@ namespace cc::platform::netconfig
                           "method",
                           core::str::convert_from(this->method));
 
-        tvlist->append_if(this->address_data.size(),
+        core::types::ValueList addresses;
+        for (const auto &data : this->address_data)
+        {
+            addresses.push_back(data.as_tvlist());
+        }
+
+        tvlist->append_if(addresses.size(),
                           "address_data",
-                          core::str::convert_from(this->address_data));
+                          addresses);
 
         tvlist->append_if(this->gateway.size(),
                           "gateway",
@@ -55,7 +61,7 @@ namespace cc::platform::netconfig
 
         tvlist->append_if(this->dns.size(),
                           "dns",
-                          core::str::convert_from(this->dns));
+                          core::types::ValueList::create_from(this->dns));
 
         tvlist->append("searches",
                        this->searches.size());

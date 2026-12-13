@@ -22,14 +22,85 @@ namespace cc::protobuf
     //==========================================================================
     // Message (de)serialization
 
+    class CustomFieldValuePrinter
+        : public google::protobuf::TextFormat::FastFieldValuePrinter
+    {
+    protected:
+        void PrintBytes(
+            const std::string &val,
+            google::protobuf::TextFormat::BaseTextGenerator *generator) const override
+        {
+            generator->PrintString(
+                ByteVector::from_string(val).summary());
+        }
+
+        // void PrintFieldName(
+        //     const google::protobuf::Message &message,
+        //     int field_index,
+        //     int field_count,
+        //     const google::protobuf::Reflection *reflection,
+        //     const google::protobuf::FieldDescriptor *field,
+        //     google::protobuf::TextFormat::BaseTextGenerator *generator) const override
+        // {
+        //     if (field->index() > 0)
+        //     {
+        //         generator->Print(", ", 2);
+        //     }
+        //     generator->PrintString(field->name());
+        // }
+
+        void PrintMessageStart(
+            const google::protobuf::Message &message,
+            int field_index,
+            int field_count,
+            bool single_line_mode,
+            google::protobuf::TextFormat::BaseTextGenerator *generator) const override
+        {
+            if (field_index > 0)
+            {
+                generator->Print(", ", 2);
+            }
+            generator->Print("{", 1);
+        }
+
+        void PrintMessageEnd(
+            const google::protobuf::Message &message,
+            int field_index,
+            int field_count,
+            bool single_line_mode,
+            google::protobuf::TextFormat::BaseTextGenerator *generator) const override
+        {
+            generator->Print("}", 1);
+            if (field_index + 1 < field_count)
+            {
+                if (single_line_mode)
+                {
+                    generator->Print(" ", 1);
+                }
+                else
+                {
+                    generator->Print("\r\n", 2);
+                }
+            }
+        }
+    };
+
     /// Convert a ProtoBuf message to a printable string.
     std::string to_string(const google::protobuf::Message &msg,
                           bool single_line)
     {
+        static std::shared_ptr<google::protobuf::TextFormat::Printer> printer;
+        if (!printer)
+        {
+            printer = std::make_shared<google::protobuf::TextFormat::Printer>();
+            printer->SetSingleLineMode(single_line);
+            printer->SetUseShortRepeatedPrimitives(true);
+            printer->SetUseUtf8StringEscaping(true);
+            printer->SetDefaultFieldValuePrinter(new CustomFieldValuePrinter());
+        }
+
         std::string repr;
-        google::protobuf::TextFormat::Printer printer;
-        printer.SetSingleLineMode(single_line);
-        printer.PrintToString(msg, &repr);
+        printer->PrintToString(msg, &repr);
         return repr;
     }
 

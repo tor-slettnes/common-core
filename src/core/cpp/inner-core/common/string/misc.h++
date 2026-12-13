@@ -264,7 +264,7 @@ namespace cc::core::str
         bool keep_empties = false,
         bool quoted = false);
 
-    /// Surround in qutation marks
+    /// Surround in quotation marks
     [[nodiscard]] std::string quoted(
         const std::string_view &input);
 
@@ -272,6 +272,14 @@ namespace cc::core::str
     [[nodiscard]] std::string unquoted(
         const std::string_view &input,
         const std::unordered_set<char> &quote_chars = {'"', '\''});
+
+    /// Escape and quote a string if needed.
+    [[nodiscard]] std::string quoted_conditionally(
+        const std::string_view &input);
+
+    void quote_conditionally(
+        std::ostream &ostream,
+        const std::string_view &input);
 
     /// Translate embedded escape sequences
     [[nodiscard]] std::string escaped(
@@ -352,14 +360,21 @@ namespace cc::core::str
         const std::string &substring,
         bool ignore_case = false);
 
+    [[nodiscard]] bool requires_quoting(
+        const std::string_view &input);
+
     [[nodiscard]] bool is_valid_symbol(
-        const std::string &input);
+        const std::string_view &input);
 
     [[nodiscard]] bool is_unicode_text(
-        const std::string &input);
+        const std::string_view &input);
 
     [[nodiscard]] std::string to_unicode_text(
-        const std::string &input);
+        const std::string_view &input);
+
+    void to_unicode_text(
+        std::ostream &out,
+        const std::string_view &input);
 
     /// @brief Return the last component of a namespace-qualified string
     /// @param[in] string
@@ -369,7 +384,7 @@ namespace cc::core::str
     /// @return
     ///     Final component of string
     [[nodiscard]] std::string stem(
-        const std::string &string,
+        const std::string &input,
         const std::string &separator = ":");
 
     /// @brief Strip specific characters from the beginning and/or end of a string

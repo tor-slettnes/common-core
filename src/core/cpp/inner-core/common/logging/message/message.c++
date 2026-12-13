@@ -100,11 +100,6 @@ namespace cc::core::logging
         return "Message";
     }
 
-    // void Message::to_stream(std::ostream &stream) const
-    // {
-    //     stream << this->text();
-    // }
-
     bool Message::is_applicable() const noexcept
     {
         if (this->level() == status::Level::NONE)

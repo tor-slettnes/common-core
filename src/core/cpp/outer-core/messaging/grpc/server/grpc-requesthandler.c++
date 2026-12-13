@@ -130,12 +130,10 @@ namespace cc::grpc
             ss << "request from " << core::str::url_decoded(context->peer()) << ": ";
         }
 
-        ss << function << "(";
-        if (request)
-        {
-            ss << cc::protobuf::to_string(*request);
-        }
-        ss << ")";
+        ss << function
+           << "("
+           << *request
+           << ")";
 
         return ss.str();
     }

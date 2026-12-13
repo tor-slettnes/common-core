@@ -25,8 +25,7 @@ namespace cc::platform::sysconfig
         core::types::TaggedValueList tvlist;
         tvlist.append_if(!country.code.empty(), "code", country.code);
         tvlist.append_if(!country.name.empty(), "name", country.name);
-        tvlist.to_stream(stream);
-        return stream;
+        return stream << tvlist;
     }
 
     std::ostream &operator<<(std::ostream &stream, const TimeZoneLocation &location)
@@ -34,8 +33,7 @@ namespace cc::platform::sysconfig
         core::types::TaggedValueList tvlist;
         tvlist.emplace_back("country", core::str::convert_from(location.country));
         tvlist.append_if(!location.region.empty(), "region", location.region);
-        tvlist.to_stream(stream);
-        return stream;
+        return stream << tvlist;
     }
 
     std::ostream &operator<<(std::ostream &stream, const TimeZoneLocationFilter &filter)
@@ -50,8 +48,7 @@ namespace cc::platform::sysconfig
                          "country",
                          core::str::convert_from(filter.country));
 
-        tvlist.to_stream(stream);
-        return stream;
+        return stream << tvlist;
     }
 
     //==========================================================================

@@ -77,7 +77,6 @@ namespace cc::core::types
 
     public:
         void to_tvlist(core::types::TaggedValueList *tvlist) const override;
-        void to_stream(std::ostream &stream) const override;
         void to_literal_stream(std::ostream &stream) const override;
 
     private:

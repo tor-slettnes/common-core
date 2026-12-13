@@ -315,6 +315,7 @@ namespace cc::core::types
         void to_stream(std::ostream &stream) const override;
         void to_literal_stream(std::ostream &stream) const override;
 
+
     public:
         /// Parse and return a new Value instance from a literal string.
         /// Some examples:

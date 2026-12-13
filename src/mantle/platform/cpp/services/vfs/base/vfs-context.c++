@@ -57,15 +57,15 @@ namespace cc::platform::vfs
         return {this->name, relpath};
     }
 
-    void Context::to_stream(std::ostream &stream) const
+    void Context::to_tvlist(core::types::TaggedValueList *tvlist) const
     {
-        core::str::format(stream,
-                          "Context(%r, root=%r, writable=%b, removable=%b, title=%r)",
-                          this->name,
-                          this->root,
-                          this->writable,
-                          this->removable,
-                          this->title);
+        tvlist->extend({
+            {{}, this->name},
+            {"root", this->root},
+            {"writable", this->writable},
+            {"removable", this->removable},
+            {"title", this->title},
+        });
     }
 
     void Context::check_jail(const fs::path &relpath) const

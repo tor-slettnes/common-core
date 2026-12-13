@@ -31,7 +31,6 @@ namespace cc::platform::sysconfig
     protected:
         void to_tvlist(core::types::TaggedValueList *tvlist) const override;
         void to_stream(std::ostream &stream) const override;
-        void to_literal_stream(std::ostream &stream) const override;
 
     public:
         uint major = 0;

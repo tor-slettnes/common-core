@@ -8,6 +8,7 @@
 #pragma once
 #include "vfs-types.h++"
 #include "types/valuemap.h++"
+#include "types/value.h++"
 
 #include <unordered_map>
 
@@ -17,7 +18,7 @@ namespace cc::platform::vfs
     /// @class Context
     /// @brief VFS location context.
 
-    class Context : public core::types::Streamable
+    class Context : public core::types::Listable
     {
     public:
         using ptr = std::shared_ptr<Context>;
@@ -39,7 +40,7 @@ namespace cc::platform::vfs
         virtual Path virtualPath(const fs::path &relpath = {}) const;
 
     protected:
-        virtual void to_stream(std::ostream &stream) const override;
+        virtual void to_tvlist(core::types::TaggedValueList *tvlist) const override;
 
     private:
         void check_jail(const fs::path &relpath) const;

@@ -177,11 +177,16 @@ namespace cc::core::types
         AppendResult append_if_value(const Tag &tag, const Value &value);
 
     public:
-        void to_stream(std::ostream &stream) const override;
-        void to_stream(std::ostream &stream,
-                       const std::string &prefix,
-                       const std::string &infix,
-                       const std::string &postfix) const;
+        void stream_to(
+            std::ostream &stream,
+            bool literal) const override;
+
+        void stream_to(
+            std::ostream &stream,
+            bool literal,
+            const std::string &prefix,
+            const std::string &infix,
+            const std::string &postfix) const;
 
         template <class T>
         std::optional<T> try_convert_to(const std::string &key, bool ignore_case = false) const

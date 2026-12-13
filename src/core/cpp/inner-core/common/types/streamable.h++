@@ -16,18 +16,40 @@ namespace cc::core::types
         friend std::ostream &operator<<(std::ostream &stream, const Streamable &obj);
 
     public:
-        /// Send a representation of this object to the output stream.
-        /// Implementations must overload this method.
-        virtual void to_stream(std::ostream &stream) const = 0;
-
-        /// Send a literal representation of this object to the output stream.
-        /// Implementations may overload this to add suitable representation format.
-        virtual void to_literal_stream(std::ostream &stream) const;
+        /// @brief
+        ///     Send a representation of this object to the output stream.
+        ///
+        /// @note
+        ///     Implementations must overload eitehr this method or
+        ///     `to_output_stream()`, below.
+        ///
+        /// @param[in] stream
+        ///     Ouptut stream to which this object is to be printed
+        ///
+        /// @param[in] literal
+        ///     Use literal representation format, suitable for parsers
+        virtual void stream_to(std::ostream &stream, bool literal = false) const;
 
         /// Convenience wrapper around the above, making use of the same
         /// implementation for plain string conversion.
-        virtual std::string to_string() const;
-        virtual std::string to_literal() const;
+        std::string to_string(bool literal = false) const;
+
+    protected:
+        /// @brief
+        ///     Send a friendly representation of this object to the output stream.
+        ///
+        /// @note
+        ///     Implementations may overload this in lieu of `stream_to()`
+        ///     generate a literal representation.
+        virtual void to_stream(std::ostream &stream) const;
+
+        /// @brief
+        ///     Send a literal representation of this object to the output stream.
+        ///
+        /// @note
+        ///     Implementations may overload this in lieu of `stream_to()`
+        ///     generate a literal representation.
+        virtual void to_literal_stream(std::ostream &stream) const;
     };
 
 }  // namespace cc::core::types

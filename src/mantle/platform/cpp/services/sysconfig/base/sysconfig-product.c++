@@ -128,11 +128,6 @@ namespace cc::platform::sysconfig
         }
     }
 
-    void Version::to_literal_stream(std::ostream &stream) const
-    {
-        this->as_tvlist().to_stream(stream);
-    }
-
     void ProductInfo::to_tvlist(core::types::TaggedValueList *tvlist) const
     {
         tvlist->extend({

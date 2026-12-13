@@ -63,7 +63,7 @@ namespace cc::http
 
         bool submit(
             const std::string &location,
-            std::string *received_content_type = nullptr,
+            std::string *received_content_type,
             std::ostream *header_stream = nullptr,
             std::ostream *content_stream = nullptr,
             bool fail_on_error = true,

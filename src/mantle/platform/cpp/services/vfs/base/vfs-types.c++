@@ -94,11 +94,6 @@ namespace cc::platform::vfs
         }
     }
 
-    void Path::to_literal_stream(std::ostream &stream) const
-    {
-        stream << this->as_tvlist();
-    }
-
     void Path::to_stream(std::ostream &stream) const
     {
         stream << this->context

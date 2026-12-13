@@ -1530,7 +1530,7 @@ namespace cc::core::types
             break;
 
         case ValueType::STRING:
-            stream << this->get<std::string>();
+            str::quote_conditionally(stream, this->get<std::string>());
             break;
 
         case ValueType::BYTEVECTOR:
@@ -1546,15 +1546,15 @@ namespace cc::core::types
             break;
 
         case ValueType::VALUELIST:
-            this->get_valuelist().to_stream(stream);
+            this->get_valuelist().stream_to(stream, false);
             break;
 
         case ValueType::KVMAP:
-            this->get_kvmap().to_stream(stream);
+            this->get_kvmap().stream_to(stream, false);
             break;
 
         case ValueType::TVLIST:
-            this->get_tvlist().to_stream(stream);
+            this->get_tvlist().stream_to(stream, false);
             break;
 
         default:
@@ -1589,15 +1589,15 @@ namespace cc::core::types
             break;
 
         case ValueType::VALUELIST:
-            this->get_valuelist().to_literal_stream(stream);
+            this->get_valuelist().stream_to(stream, true);
             break;
 
         case ValueType::KVMAP:
-            this->get_kvmap().to_literal_stream(stream);
+            this->get_kvmap().stream_to(stream, true);
             break;
 
         case ValueType::TVLIST:
-            this->get_tvlist().to_literal_stream(stream);
+            this->get_tvlist().stream_to(stream, true);
             break;
 
         default:
