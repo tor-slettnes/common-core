@@ -34,7 +34,8 @@ namespace cc::avro
         bool operator==(const avro_value_t &other) const;
 
     protected:
-        void to_stream(std::ostream &stream) const override;
+        void to_simple_stream(std::ostream &stream) const override;
+        void to_literal_stream(std::ostream &stream) const override;
 
     public:
         // Public instance methods, accessing the managed value.

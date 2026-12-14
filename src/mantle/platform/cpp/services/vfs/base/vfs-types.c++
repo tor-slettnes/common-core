@@ -94,7 +94,7 @@ namespace cc::platform::vfs
         }
     }
 
-    void Path::to_stream(std::ostream &stream) const
+    void Path::to_simple_stream(std::ostream &stream) const
     {
         stream << this->context
                << ":"

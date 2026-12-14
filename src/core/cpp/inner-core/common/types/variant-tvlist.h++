@@ -177,11 +177,11 @@ namespace cc::core::types
         AppendResult append_if_value(const Tag &tag, const Value &value);
 
     public:
-        void stream_to(
+        void to_stream(
             std::ostream &stream,
             bool literal) const override;
 
-        void stream_to(
+        void to_stream(
             std::ostream &stream,
             bool literal,
             const std::string &prefix,

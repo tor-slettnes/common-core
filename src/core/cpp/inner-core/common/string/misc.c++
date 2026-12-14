@@ -631,7 +631,7 @@ namespace cc::core::str
     bool requires_quoting(const std::string_view &input)
     {
         static std::regex rx(
-            "^[[:alnum:]\\.:\\-_/@]+$");
+            "^[[:alnum:]\\.:\\-_/@%]+$");
 
         return !std::regex_match(input.begin(), input.end(), rx);
     }

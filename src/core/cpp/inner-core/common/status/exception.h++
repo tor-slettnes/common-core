@@ -51,7 +51,7 @@ namespace cc::core::exception
         friend inline std::ostream &operator<<(std::ostream &stream,
                                                const Exception<E> &e)
         {
-            e.to_stream(stream);
+            e.to_stream(stream, false);
             return stream;
         }
 

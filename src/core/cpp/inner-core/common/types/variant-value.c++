@@ -1494,7 +1494,7 @@ namespace cc::core::types
         return value;
     }
 
-    void Value::to_stream(std::ostream &stream) const
+    void Value::to_simple_stream(std::ostream &stream) const
     {
         auto saved_state = stream::get_stream_state(stream);
         switch (this->type())
@@ -1534,7 +1534,7 @@ namespace cc::core::types
             break;
 
         case ValueType::BYTEVECTOR:
-            this->get<ByteVector>().print_summary(stream);
+            stream << this->get<ByteVector>();
             break;
 
         case ValueType::TIMEPOINT:
@@ -1546,15 +1546,15 @@ namespace cc::core::types
             break;
 
         case ValueType::VALUELIST:
-            this->get_valuelist().stream_to(stream, false);
-            break;
-
-        case ValueType::KVMAP:
-            this->get_kvmap().stream_to(stream, false);
+            stream << this->get_valuelist();
             break;
 
         case ValueType::TVLIST:
-            this->get_tvlist().stream_to(stream, false);
+            stream << this->get_tvlist();
+            break;
+
+        case ValueType::KVMAP:
+            stream << this->get_kvmap();
             break;
 
         default:
@@ -1589,19 +1589,19 @@ namespace cc::core::types
             break;
 
         case ValueType::VALUELIST:
-            this->get_valuelist().stream_to(stream, true);
+            this->get_valuelist().to_stream(stream, true);
             break;
 
         case ValueType::KVMAP:
-            this->get_kvmap().stream_to(stream, true);
+            this->get_kvmap().to_stream(stream, true);
             break;
 
         case ValueType::TVLIST:
-            this->get_tvlist().stream_to(stream, true);
+            this->get_tvlist().to_stream(stream, true);
             break;
 
         default:
-            this->to_stream(stream);
+            this->to_simple_stream(stream);
             break;
         }
     }

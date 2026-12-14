@@ -41,16 +41,11 @@ namespace cc::core::types
         ByteVector(const std::string &s);
         ByteVector(const std::string_view &s);
 
-        void to_stream(std::ostream &stream) const override;
+    protected:
+        void to_simple_stream(std::ostream &stream) const override;
+        void to_literal_stream(std::ostream &stream) const override;
 
-        /// @return
-        ///     Print summary of this instance
-        void print_summary(std::ostream &stream) const;
-
-        /// @return
-        ///     Printable summary of this instance
-        std::string summary() const noexcept;
-
+    public:
         /// @return
         ///     string_view of data in this array
         std::string_view stringview() const noexcept;

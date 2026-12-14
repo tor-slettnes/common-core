@@ -34,7 +34,12 @@ namespace cc::avro
             const_cast<avro_value_t *>(&other));
     }
 
-    void BaseValue::to_stream(std::ostream &stream) const
+    void BaseValue::to_simple_stream(std::ostream &stream) const
+    {
+        this->as_value().to_stream(stream, false);
+    }
+
+    void BaseValue::to_literal_stream(std::ostream &stream) const
     {
         stream << this->as_json();
     }

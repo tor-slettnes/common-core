@@ -165,7 +165,7 @@ namespace cc::core::types
         return this->append_if(value.has_nonempty_value(), std::move(value));
     }
 
-    void ValueList::stream_to(std::ostream &stream, bool literal) const
+    void ValueList::to_stream(std::ostream &stream, bool literal) const
     {
         stream << "[";
         bool comma = false;
@@ -179,7 +179,7 @@ namespace cc::core::types
             {
                 comma = true;
             }
-            element.stream_to(stream, literal);
+            element.to_stream(stream, literal);
         }
         stream << "]";
     }

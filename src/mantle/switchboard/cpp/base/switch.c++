@@ -43,13 +43,13 @@ namespace cc::platform::switchboard
         this->status()->to_tvlist(tvlist);
     }
 
-    void Switch::to_stream(std::ostream &ostream) const
+    void Switch::to_simple_stream(std::ostream &stream) const
     {
-        ostream << "Switch("
-                << std::quoted(this->name())
-                << ", "
-                << this->state()
-                << ")";
+        stream << "Switch(";
+        core::str::quote_conditionally(stream, this->name());
+        stream << ", "
+               << this->state()
+               << ")";
     }
 
     SwitchAliases Switch::names() const noexcept

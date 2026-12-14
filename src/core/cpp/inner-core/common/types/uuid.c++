@@ -27,6 +27,11 @@ namespace cc::core::types
         this->populate_from_bytevector(bytes);
     }
 
+    ByteVector UUID::to_bytevector() const noexcept
+    {
+        return ByteVector(this->begin(), this->end());
+    }
+
     void UUID::populate_from_string(const std::string &string)
     {
         this->populate_from_bytevector(ByteVector::from_hex(string, {'-'}));
@@ -56,12 +61,7 @@ namespace cc::core::types
         }
     }
 
-    ByteVector UUID::to_bytevector() const noexcept
-    {
-        return ByteVector(this->begin(), this->end());
-    }
-
-    void UUID::to_stream(std::ostream &stream) const
+    void UUID::to_simple_stream(std::ostream &stream) const
     {
         static std::unordered_set<std::size_t> dash_positions{4, 6, 8, 10};
         std::ios::fmtflags original_flags{stream.flags()};

@@ -25,14 +25,12 @@ namespace cc::core::types
         UUID(const std::string &string);
         UUID(const ByteVector &bytes);
 
+        ByteVector to_bytevector() const noexcept;
         void populate_from_string(const std::string &string);
         void populate_from_bytevector(const ByteVector &bytes);
 
     protected:
         void populate_from_raw_bytes(const Byte *bytes);
-
-    public:
-        ByteVector to_bytevector() const noexcept;
-        void to_stream(std::ostream &stream) const override;
+        void to_simple_stream(std::ostream &stream) const override;
     };
 }

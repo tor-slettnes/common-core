@@ -112,7 +112,7 @@ namespace cc::platform::sysconfig
             this->build_number);
     }
 
-    void Version::to_stream(std::ostream &stream) const
+    void Version::to_simple_stream(std::ostream &stream) const
     {
         if (!this->printable_version.empty())
         {

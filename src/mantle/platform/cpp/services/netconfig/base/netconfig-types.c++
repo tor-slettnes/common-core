@@ -14,7 +14,7 @@ namespace cc::platform::netconfig
         tvlist->append_if(this->hostname.size(), "hostname", this->hostname);
     }
 
-    void AddressData::to_stream(std::ostream &stream) const
+    void AddressData::to_simple_stream(std::ostream &stream) const
     {
         if (!this->address.empty())
         {

@@ -104,20 +104,14 @@ namespace cc::platform::vfs
         return this->localPath();
     }
 
-    void ContextProxy::to_stream(std::ostream &stream) const
+    void ContextProxy::to_tvlist(core::types::TaggedValueList *tvlist) const
     {
         if (this->context)
         {
-            core::str::format(stream,
-                              "ContextProxy(%r, root=%r, modify=%b)",
-                              this->context->name,
-                              this->context->root,
-                              this->modify);
+            tvlist->append("context", this->context->as_tvlist());
         }
-        else
-        {
-            stream << "ContextProxy()";
-        }
+
+        tvlist->append("modify", this->modify);
     }
 
     //==========================================================================
@@ -169,14 +163,23 @@ namespace cc::platform::vfs
         return Super::virtualPath(this->relpath / relpath);
     }
 
-    void Location::to_stream(std::ostream &stream) const
+    void Location::to_simple_stream(std::ostream &stream) const
     {
-        core::str::format(stream,
-                          "Location(\"%s:%s\", localpath=%s, modify=%b)",
-                          this->context->name,
-                          this->relpath.string(),
-                          this->localPath(),
-                          this->modify);
+        core::str::format(
+            stream,
+            "Location(%#s, localpath=%#s, modify=%b)",
+            this->virtualPath().to_string(),
+            this->localPath().string(),
+            this->modify);
+    }
+
+    void Location::to_tvlist(core::types::TaggedValueList *tvlist) const
+    {
+        Super::to_tvlist(tvlist);
+        tvlist->extend({
+            {"relpath", this->relpath.string()},
+            {"localpath", this->localPath().string()},
+        });
     }
 
 }  // namespace cc::platform::vfs

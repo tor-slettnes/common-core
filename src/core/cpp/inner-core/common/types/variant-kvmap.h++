@@ -258,11 +258,11 @@ namespace cc::core::types
         }
 
     public:
-        void stream_to(
+        void to_stream(
             std::ostream &stream,
             bool literal) const override;
 
-        void stream_to(
+        void to_stream(
             std::ostream &stream,
             bool literal,
             const std::string &prefix,

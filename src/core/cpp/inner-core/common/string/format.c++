@@ -368,9 +368,11 @@ namespace cc::core::str
     {
         if (modifiers.upper || modifiers.lower || modifiers.hidden)
         {
+            // String needs modification. Reinvoke with an rvalue copy.
             this->appendvalue(std::string(value), modifiers);
         }
-        else if (modifiers.quoted)
+        else if (modifiers.quoted ||
+                 (modifiers.alternate && str::requires_quoting(value)))
         {
             this->stream << str::to_literal(value);
         }
@@ -388,7 +390,8 @@ namespace cc::core::str
             // String needs modification. Reinvoke with an rvalue copy.
             this->appendvalue(std::string(value), modifiers);
         }
-        else if (modifiers.quoted)
+        else if (modifiers.quoted ||
+                 (modifiers.alternate && str::requires_quoting(value)))
         {
             this->stream << str::to_literal(value);
         }
@@ -398,32 +401,33 @@ namespace cc::core::str
         }
     }
 
-    void Formatter::appendvalue(std::string &&rvalue,
+    void Formatter::appendvalue(std::string &&value,
                                 const Formatter::Modifiers &modifiers)
     {
         if (modifiers.hidden)
         {
-            for (auto &c : rvalue)
+            for (auto &c : value)
                 c = '*';
         }
         else if (modifiers.lower)
         {
-            for (auto &c : rvalue)
+            for (auto &c : value)
                 c = std::tolower(c);
         }
         else if (modifiers.upper)
         {
-            for (auto &c : rvalue)
+            for (auto &c : value)
                 c = std::toupper(c);
         }
 
-        if (modifiers.quoted)
+        if (modifiers.quoted ||
+            (modifiers.alternate && str::requires_quoting(value)))
         {
-            str::to_literal(this->stream, rvalue);
+            str::to_literal(this->stream, value);
         }
         else
         {
-            this->stream << rvalue;
+            this->stream << value;
         }
     }
 
@@ -496,7 +500,7 @@ namespace cc::core::str
     void Formatter::appendvalue(const types::Streamable &value,
                                 const Modifiers &modifiers)
     {
-        value.stream_to(this->stream, modifiers.quoted);
+        value.to_stream(this->stream, modifiers.quoted);
     }
 
     void Formatter::check() const

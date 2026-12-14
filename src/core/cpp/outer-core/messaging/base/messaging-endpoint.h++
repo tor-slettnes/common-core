@@ -65,7 +65,7 @@ namespace cc::messaging
             const std::string &flavor) const;
 
     protected:
-        void to_stream(std::ostream &stream) const override;
+        void to_simple_stream(std::ostream &stream) const override;
 
     private:
         std::string messaging_flavor_;

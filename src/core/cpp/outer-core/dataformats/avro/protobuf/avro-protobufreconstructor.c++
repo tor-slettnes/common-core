@@ -13,10 +13,10 @@
 
 namespace cc::avro
 {
-    void ProtoBufReconstructor::to_stream(std::ostream &stream) const
+    void ProtoBufReconstructor::to_simple_stream(std::ostream &stream) const
     {
         stream << "ProtoBufReconstructor("
-               << std::quoted(this->profile_name)
+               << this->profile_name
                << ")";
     }
 

@@ -12,11 +12,11 @@ namespace cc::core::types
 {
     std::ostream &operator<<(std::ostream &stream, const Streamable &obj)
     {
-        obj.to_stream(stream);
+        obj.to_stream(stream, false);
         return stream;
     }
 
-    void Streamable::stream_to(std::ostream &stream, bool literal) const
+    void Streamable::to_stream(std::ostream &stream, bool literal) const
     {
         if (literal)
         {
@@ -24,27 +24,28 @@ namespace cc::core::types
         }
         else
         {
-            this->to_stream(stream);
+            this->to_simple_stream(stream);
         }
     }
 
     std::string Streamable::to_string(bool literal) const
     {
         std::ostringstream out;
-        this->stream_to(out, literal);
+        this->to_stream(out, literal);
         return out.str();
     }
 
-    void Streamable::to_stream(std::ostream &stream) const
+    void Streamable::to_simple_stream(std::ostream &stream) const
     {
         assertf(
             false,
-            "'Streamable::stream_to()' or 'Streamable::to_stream()' must be overridden");
+            "'Streamable::to_stream()' or "
+            "'Streamable::to_simple_stream()' must be overridden");
     }
 
     void Streamable::to_literal_stream(std::ostream &stream) const
     {
-        this->to_stream(stream);
+        this->to_simple_stream(stream);
     }
 
 }  // namespace cc::core::types

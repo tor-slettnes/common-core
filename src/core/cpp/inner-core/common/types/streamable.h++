@@ -28,7 +28,7 @@ namespace cc::core::types
         ///
         /// @param[in] literal
         ///     Use literal representation format, suitable for parsers
-        virtual void stream_to(std::ostream &stream, bool literal = false) const;
+        virtual void to_stream(std::ostream &stream, bool literal = false) const;
 
         /// Convenience wrapper around the above, making use of the same
         /// implementation for plain string conversion.
@@ -39,15 +39,15 @@ namespace cc::core::types
         ///     Send a friendly representation of this object to the output stream.
         ///
         /// @note
-        ///     Implementations may overload this in lieu of `stream_to()`
+        ///     Implementations may overload this in lieu of `to_stream()`
         ///     generate a literal representation.
-        virtual void to_stream(std::ostream &stream) const;
+        virtual void to_simple_stream(std::ostream &stream) const;
 
         /// @brief
         ///     Send a literal representation of this object to the output stream.
         ///
         /// @note
-        ///     Implementations may overload this in lieu of `stream_to()`
+        ///     Implementations may overload this in lieu of `to_stream()`
         ///     generate a literal representation.
         virtual void to_literal_stream(std::ostream &stream) const;
     };

@@ -31,7 +31,7 @@ namespace cc::protobuf
             google::protobuf::TextFormat::BaseTextGenerator *generator) const override
         {
             generator->PrintString(
-                ByteVector::from_string(val).summary());
+                ByteVector::from_string(val).to_string());
         }
 
         // void PrintFieldName(

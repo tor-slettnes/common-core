@@ -147,7 +147,7 @@ namespace cc::core::types
                << this->name()
                << "] ";
 
-        this->as_tvlist().stream_to(stream, true, "", ", ", "");
+        this->as_tvlist().to_stream(stream, true, "", ", ", "");
     }
 
 }  // namespace cc::core::types

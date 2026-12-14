@@ -143,7 +143,7 @@ namespace cc::messaging
         }
     }
 
-    void Endpoint::to_stream(std::ostream &stream) const
+    void Endpoint::to_simple_stream(std::ostream &stream) const
     {
         stream << this->messaging_flavor()
                << " "

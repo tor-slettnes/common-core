@@ -42,8 +42,7 @@ namespace cc::python
         ///     destroys the underlying object.
         virtual ~SimpleObject();
 
-        void to_stream(std::ostream &stream) const override;
-        void to_literal_stream(std::ostream &stream) const override;
+        void to_stream(std::ostream &stream, bool literal) const override;
 
         SimpleObject &operator=(const SimpleObject &other) noexcept;
         operator bool() const noexcept;

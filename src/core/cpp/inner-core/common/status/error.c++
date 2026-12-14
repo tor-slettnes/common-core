@@ -137,7 +137,7 @@ namespace cc::core::status
         return "Error";
     }
 
-    void Error::to_stream(std::ostream &stream) const
+    void Error::to_simple_stream(std::ostream &stream) const
     {
         stream << "["
                << this->name()
@@ -147,7 +147,7 @@ namespace cc::core::status
         core::types::KeyValueMap attributes = this->attributes().filtered();
         if (attributes.size())
         {
-            attributes.stream_to(stream, false, " (", ", ", "=", ")");
+            attributes.to_stream(stream, false, " (", ", ", "=", ")");
         }
     }
 

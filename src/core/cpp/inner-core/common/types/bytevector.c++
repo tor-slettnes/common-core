@@ -31,7 +31,16 @@ namespace cc::core::types
         this->assign(s.begin(), s.end());
     }
 
-    void ByteVector::to_stream(std::ostream &stream) const
+    void ByteVector::to_simple_stream(std::ostream &stream) const
+    {
+        stream << "("
+               << this->size()
+               << " bytes: "
+               << this->to_hex(false, 2, 20)
+               << ")";
+    }
+
+    void ByteVector::to_literal_stream(std::ostream &stream) const
     {
         const std::string &digits = This::hex_digits.at(0);
 
@@ -52,22 +61,6 @@ namespace cc::core::types
                        << digits.at(byte & 0xF);
             }
         }
-    }
-
-    void ByteVector::print_summary(std::ostream &stream) const
-    {
-        stream << "("
-               << this->size()
-               << " bytes: "
-               << this->to_hex(false, 2, 20)
-               << ")";
-    }
-
-    std::string ByteVector::summary() const noexcept
-    {
-        std::stringstream ss;
-        this->print_summary(ss);
-        return ss.str();
     }
 
     std::string_view ByteVector::stringview() const noexcept

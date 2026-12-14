@@ -505,14 +505,14 @@ namespace cc::core::types
         return this->append_if(value.has_nonempty_value(), tag, value);
     }
 
-    void TaggedValueList::stream_to(
+    void TaggedValueList::to_stream(
         std::ostream &stream,
         bool literal) const
     {
-        this->stream_to(stream, literal, "[", ", ", "]");
+        this->to_stream(stream, literal, "[", ", ", "]");
     }
 
-    void TaggedValueList::stream_to(
+    void TaggedValueList::to_stream(
         std::ostream &stream,
         bool literal,
         const std::string &prefix,
@@ -539,7 +539,7 @@ namespace cc::core::types
                        << "=";
             }
 
-            value.stream_to(stream, literal);
+            value.to_stream(stream, literal);
         }
         stream << postfix;
     }

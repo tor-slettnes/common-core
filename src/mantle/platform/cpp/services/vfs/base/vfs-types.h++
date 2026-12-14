@@ -71,13 +71,13 @@ namespace cc::platform::vfs
         Path remove_filename() const;
         fs::path filename() const;
 
-        void to_stream(std::ostream &stream) const override;
-        void to_tvlist(core::types::TaggedValueList *tvlist) const override;
-
-        void check_relative() const;
         static void check_relative(const ContextName &context,
                                    const fs::path &relpath,
                                    const fs::path &abspath = {});
+
+    protected:
+        void to_simple_stream(std::ostream &stream) const override;
+        void to_tvlist(core::types::TaggedValueList *tvlist) const override;
 
     public:
         ContextName context;

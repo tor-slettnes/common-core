@@ -523,7 +523,7 @@ namespace std
     {
         if (auto *ep = dynamic_cast<const cc::core::status::Error *>(&e))
         {
-            ep->to_stream(stream);
+            stream << *ep;
         }
         else
         {
@@ -542,7 +542,7 @@ namespace std
             }
             catch (const cc::core::status::Error &event)
             {
-                event.to_stream(stream);
+                stream << event;
             }
             catch (const std::exception &e)
             {

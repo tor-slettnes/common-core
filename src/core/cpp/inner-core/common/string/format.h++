@@ -138,12 +138,12 @@ namespace cc::core::str
         void appendvalue(const std::string_view &value,
                          const Modifiers &modifiers);
 
-        // Ouptut formatting for lvalue strings (copied if needed)
+        // Ouptut formatting for std::string (to support quoting)
         void appendvalue(const std::string &value,
                          const Modifiers &modifiers);
 
         // Ouptut formatting for rvalue strings (destrutive lower/upper case conversion)
-        void appendvalue(std::string &&rvalue,
+        void appendvalue(std::string &&value,
                          const Modifiers &modifiers);
 
         // Ouptut formatting for timepionts

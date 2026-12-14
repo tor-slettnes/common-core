@@ -310,9 +310,9 @@ namespace cc::core::types
 
         Value deepcopy() const;
 
-    public:
+    protected:
         /// Send a readable representation of this value to an output stream
-        void to_stream(std::ostream &stream) const override;
+        void to_simple_stream(std::ostream &stream) const override;
         void to_literal_stream(std::ostream &stream) const override;
 
 

@@ -29,14 +29,9 @@ namespace cc::python
         Py_XDECREF(this->cobj);
     }
 
-    void SimpleObject::to_stream(std::ostream &stream) const
+    void SimpleObject::to_stream(std::ostream &stream, bool literal) const
     {
-        SimpleObject::write_to_stream(stream, this->cobj, false);
-    }
-
-    void SimpleObject::to_literal_stream(std::ostream &stream) const
-    {
-        SimpleObject::write_to_stream(stream, this->cobj, true);
+        SimpleObject::write_to_stream(stream, this->cobj, literal);
     }
 
     SimpleObject &SimpleObject::operator=(const SimpleObject &other) noexcept

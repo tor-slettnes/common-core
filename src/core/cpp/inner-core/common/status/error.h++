@@ -72,9 +72,9 @@ namespace cc::core::status
         virtual operator bool() const noexcept;
         virtual bool is_error() const noexcept;
 
-        void to_stream(std::ostream &stream) const override;
 
     protected:
+        void to_simple_stream(std::ostream &stream) const override;
         std::string class_name() const noexcept override;
 
     public:

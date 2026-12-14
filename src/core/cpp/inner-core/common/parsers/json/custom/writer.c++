@@ -47,7 +47,7 @@ namespace cc::core::json
         case types::ValueType::REAL:
             if (std::isfinite(value.as_real()))
             {
-                value.to_literal_stream(stream);
+                value.to_stream(stream, true);
             }
             else
             {
@@ -95,7 +95,7 @@ namespace cc::core::json
             break;
 
         default:
-            value.to_literal_stream(stream);
+            value.to_stream(stream, true);
             break;
         }
         return stream;

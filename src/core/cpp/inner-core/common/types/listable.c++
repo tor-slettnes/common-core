@@ -47,14 +47,14 @@ namespace cc::core::types
         return kvmap;
     }
 
-    void Listable::to_stream(std::ostream &stream) const
+    void Listable::to_simple_stream(std::ostream &stream) const
     {
-        this->as_tvlist().stream_to(stream, false);
+        this->as_tvlist().to_stream(stream, false);
     }
 
     void Listable::to_literal_stream(std::ostream &stream) const
     {
-        this->as_tvlist().stream_to(stream, true);
+        this->as_tvlist().to_stream(stream, true);
     }
 
     TaggedValueList Listable::as_tvlist() const

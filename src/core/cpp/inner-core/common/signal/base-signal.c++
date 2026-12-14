@@ -36,7 +36,7 @@ namespace cc::core::signal
         return this->name_;
     }
 
-    void BaseSignal::to_stream(std::ostream &stream) const
+    void BaseSignal::to_simple_stream(std::ostream &stream) const
     {
         stream << "Signal("
                << std::quoted(this->name())

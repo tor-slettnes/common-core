@@ -18,7 +18,7 @@ namespace cc::platform::vfs
     ///     is added, and the post-exec hook is executed when no remaining
     ///     references exist.
 
-    class ContextProxy : public core::types::Streamable
+    class ContextProxy : public core::types::Listable
     {
     public:
         ContextProxy();
@@ -36,7 +36,7 @@ namespace cc::platform::vfs
         void check_modify_access() const;
 
     protected:
-        void to_stream(std::ostream &stream) const override;
+        void to_tvlist(core::types::TaggedValueList *tvlist) const override;
 
     public:
         virtual fs::path localPath(const fs::path &relpath = {}) const;
@@ -76,7 +76,8 @@ namespace cc::platform::vfs
         Path virtualPath(const fs::path &relpath) const override;
 
     protected:
-        void to_stream(std::ostream &stream) const override;
+        void to_simple_stream(std::ostream &stream) const override;
+        void to_tvlist(core::types::TaggedValueList *tvlist) const override;
 
     public:
         // virtual VolumeInfo get_volume_info(

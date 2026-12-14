@@ -37,7 +37,7 @@ namespace cc::core::signal
         virtual std::size_t connection_count() const = 0;
 
     protected:
-        void to_stream(std::ostream &stream) const override;
+        void to_simple_stream(std::ostream &stream) const override;
         Handle unique_handle() const;
         bool safe_invoke(const std::string &receiver,
                          const std::function<void()> &f);

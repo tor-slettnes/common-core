@@ -54,7 +54,8 @@ namespace cc::platform::netconfig
         IPAddress address;
         uint prefixlength;
 
-        void to_stream(std::ostream &stream) const override;
+    protected:
+        void to_simple_stream(std::ostream &stream) const override;
         void to_tvlist(core::types::TaggedValueList *tvlist) const override;
     };
 

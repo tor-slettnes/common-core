@@ -14,12 +14,7 @@ namespace cc::python
     {
     }
 
-    void Builtin::to_stream(std::ostream &stream) const
-    {
-        stream << this->name();
-    }
-
-    void Builtin::to_literal_stream(std::ostream &stream) const
+    void Builtin::to_simple_stream(std::ostream &stream) const
     {
         stream << this->name();
     }

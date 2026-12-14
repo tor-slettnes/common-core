@@ -24,7 +24,7 @@ namespace cc::avro
         using Super::Super;
 
     protected:
-        void to_stream(std::ostream &stream) const;
+        void to_simple_stream(std::ostream &stream) const override;
 
     public:
         bool reconstruct(

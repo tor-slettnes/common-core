@@ -66,7 +66,7 @@ namespace cc::core::types
         AppendResult append_if_value(const Value &value);
         AppendResult append_if_value(Value &&value);
 
-        void stream_to(std::ostream &stream, bool literal) const override;
+        void to_stream(std::ostream &stream, bool literal) const override;
 
     public:
         template <class T>
