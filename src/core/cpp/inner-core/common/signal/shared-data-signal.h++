@@ -63,16 +63,8 @@ namespace cc::core::signal
         SharedDataPtr get_cached(const SharedDataPtr &fallback = {})
         {
             std::scoped_lock lck(this->signal_mtx);
-            if (SharedDataPtr ptr = this->cached_.value_or({}))
-            {
-                return ptr;
-            }
-            else
-            {
-                return fallback;
-            }
+            return this->cached_.value_or(fallback);
         }
-
     };
 
 }  // namespace cc::core::signal
