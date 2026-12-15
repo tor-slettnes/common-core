@@ -69,6 +69,7 @@ class AsyncTasks (set):
     def on_done(self,
                 task: asyncio.Task,
                 log_failure: Callable = logging.exception,
+                log_cancelled: Callable = logging.info,
                 ):
         '''
         Log any exceptions from the task, and remove its reference
@@ -78,10 +79,14 @@ class AsyncTasks (set):
 
         try:
             if exception := task.exception():
-                raise task.exception()
+                raise exception
 
-        except (SystemExit, asyncio.CancelledError):
-            pass
+        except asyncio.CancelledError:
+            if log_cancelled:
+                log_failure(
+                    "Task %r was cancelled"%(
+                        task.get_name(),
+                    ))
 
         except Exception as e:
             if log_failure:
