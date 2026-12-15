@@ -115,7 +115,7 @@ namespace cc::http
             ResponseCode code);
 
         void check_content_type(
-            const std::string &location,
+            const std::string &url,
             const std::string &received_content_type,
             const std::string &expected_content_type) const;
 

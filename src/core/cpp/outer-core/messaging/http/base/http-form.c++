@@ -11,8 +11,10 @@ namespace cc::http
 {
     HTTPForm::HTTPForm(
         const URL &base_url,
+        const std::optional<std::string> &request_method,
         bool verify_cert)
         : Super(base_url, verify_cert),
+          request_method_(request_method),
           form_(curl_mime_init(this->handle()))
     {
     }
@@ -82,14 +84,12 @@ namespace cc::http
     }
 
     bool HTTPForm::submit(
-        const std::string &location,
         std::string *received_content_type,
         const ReceiveFunction &header_receiver,
         const ReceiveFunction &content_receiver,
         bool fail_on_error,
         ResponseCode *response_code) const
     {
-        std::string url = this->url(location);
         CURL *handle = this->handle();
         CURLcode code = CURLE_OK;
 
@@ -98,8 +98,16 @@ namespace cc::http
             code = curl_easy_setopt(handle, CURLOPT_MIMEPOST, this->form_);
         }
 
+        if (const auto &method = this->request_method_)
+        {
+            curl_easy_setopt(
+                this->handle(),
+                CURLOPT_CUSTOMREQUEST,
+                method->c_str());
+        }
+
         return This::perform_request(
-            url,
+            this->base_url(),
             handle,
             code,
             received_content_type,
@@ -111,7 +119,6 @@ namespace cc::http
     }
 
     bool HTTPForm::submit(
-        const std::string &location,
         std::string *received_content_type,
         std::ostream *header_stream,
         std::ostream *content_stream,
@@ -119,7 +126,6 @@ namespace cc::http
         ResponseCode *response_code) const
     {
         return this->submit(
-            location,
             received_content_type,
             This::stream_receiver(header_stream),
             This::stream_receiver(content_stream),
@@ -128,7 +134,6 @@ namespace cc::http
     }
 
     std::stringstream HTTPForm::submit(
-        const std::string &location,
         const std::optional<std::string> &expected_content_type,
         bool fail_on_error,
         ResponseCode *response_code) const
@@ -137,7 +142,6 @@ namespace cc::http
         std::stringstream content_stream;
 
         this->submit(
-            location,
             &received_content_type,
             nullptr,
             &content_stream,
@@ -146,9 +150,10 @@ namespace cc::http
 
         if (expected_content_type)
         {
-            this->check_content_type(location,
-                                     received_content_type,
-                                     expected_content_type.value());
+            this->check_content_type(
+                {},
+                received_content_type,
+                expected_content_type.value());
         }
         return content_stream;
     }

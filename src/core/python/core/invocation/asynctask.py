@@ -83,7 +83,7 @@ class AsyncTasks (set):
 
         except asyncio.CancelledError:
             if log_cancelled:
-                log_failure(
+                log_cancelled(
                     "Task %r was cancelled"%(
                         task.get_name(),
                     ))

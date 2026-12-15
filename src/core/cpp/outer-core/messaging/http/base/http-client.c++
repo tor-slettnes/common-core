@@ -404,10 +404,13 @@ namespace cc::http
                                      response_code);           // response_code
     }
 
-    std::shared_ptr<HTTPForm> HTTPClient::create_form() const
+    std::shared_ptr<HTTPForm> HTTPClient::create_form(
+        const std::string &location,
+        const std::optional<std::string> &request_method) const
     {
         return std::make_shared<HTTPForm>(
-            this->base_url(),
+            this->url(location),
+            request_method,
             this->get_verify_cert());
     }
 

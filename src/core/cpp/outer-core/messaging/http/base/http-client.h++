@@ -130,7 +130,9 @@ namespace cc::http
         //======================================================================
         // form submission
 
-        std::shared_ptr<HTTPForm> create_form() const;
+        std::shared_ptr<HTTPForm> create_form(
+            const std::string &url,
+            const std::optional<std::string> &request_method) const;
     };
 
 }  // namespace cc::http

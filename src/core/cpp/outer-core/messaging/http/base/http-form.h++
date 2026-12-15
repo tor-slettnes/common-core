@@ -17,6 +17,7 @@ namespace cc::http
 
     public:
         HTTPForm(const URL &base_url,
+                 const std::optional<std::string> &request_method,
                  bool verify_cert);
 
         ~HTTPForm();
@@ -54,7 +55,6 @@ namespace cc::http
             const std::optional<std::string> &content_type = {});
 
         bool submit(
-            const std::string &location,
             std::string *received_content_type,
             const ReceiveFunction &header_receiver,
             const ReceiveFunction &content_receiver,
@@ -62,16 +62,14 @@ namespace cc::http
             ResponseCode *response_code) const;
 
         bool submit(
-            const std::string &location,
-            std::string *received_content_type,
+            std::string *received_content_type = nullptr,
             std::ostream *header_stream = nullptr,
             std::ostream *content_stream = nullptr,
             bool fail_on_error = true,
             ResponseCode *response_code = nullptr) const;
 
         std::stringstream submit(
-            const std::string &location,
-            const std::optional<std::string> &expected_content_type = {},
+            const std::optional<std::string> &expected_content_type,
             bool fail_on_error = true,
             ResponseCode *response_code = nullptr) const;
 
@@ -82,7 +80,7 @@ namespace cc::http
 
     private:
         curl_mime *form_;
-        std::optional<std::string> custom_command_;
+        std::optional<std::string> request_method_;
     };
 
 }  // namespace cc::http
