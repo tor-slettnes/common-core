@@ -13,6 +13,8 @@
 
 namespace cc::protobuf
 {
+    using MissingKeysSet = std::set<std::string>;
+
     class MessageEncoder
     {
         using This = MessageEncoder;
@@ -20,7 +22,8 @@ namespace cc::protobuf
     public:
         static bool encode_message(
             const core::types::Value &value,
-            ::google::protobuf::Message *msg);
+            ::google::protobuf::Message *msg,
+            MissingKeysSet *missing_keys = nullptr);
 
     private:
         static bool encode_wellknown(
@@ -29,32 +32,38 @@ namespace cc::protobuf
 
         static bool encode_custom(
             const core::types::Value &value,
-            ::google::protobuf::Message *msg);
+            ::google::protobuf::Message *msg,
+            MissingKeysSet *missing_keys);
 
         static bool encode_field(
             const core::types::Value &value,
             google::protobuf::Message *msg,
-            const google::protobuf::FieldDescriptor *fd);
+            const google::protobuf::FieldDescriptor *fd,
+            MissingKeysSet *missing_keys);
 
         static bool encode_single_field(
             const core::types::Value &value,
             google::protobuf::Message *msg,
-            const google::protobuf::FieldDescriptor *fd);
+            const google::protobuf::FieldDescriptor *fd,
+            MissingKeysSet *missing_keys);
 
         static bool encode_repeated_field(
             const core::types::Value &value,
             google::protobuf::Message *msg,
-            const google::protobuf::FieldDescriptor *fd);
+            const google::protobuf::FieldDescriptor *fd,
+            MissingKeysSet *missing_keys);
 
         static bool encode_repeated_element(
             const core::types::Value &value,
             google::protobuf::Message *msg,
-            const google::protobuf::FieldDescriptor *fd);
+            const google::protobuf::FieldDescriptor *fd,
+            MissingKeysSet *missing_keys);
 
         static bool encode_mapped_field(
             const core::types::Value &value,
             google::protobuf::Message *msg,
-            const google::protobuf::FieldDescriptor *fd);
+            const google::protobuf::FieldDescriptor *fd,
+            MissingKeysSet *missing_keys);
 
         static std::optional<int> encode_enum_value(
             const core::types::Value &value,
@@ -63,14 +72,16 @@ namespace cc::protobuf
 
     bool encode_to_message(
         const core::types::Value &value,
-        ::google::protobuf::Message *msg);
+        ::google::protobuf::Message *msg,
+        MissingKeysSet *missing_keys = nullptr);
 
     template <class MessageType>
     MessageType to_message(
-        const core::types::Value &value)
+        const core::types::Value &value,
+        MissingKeysSet *missing_keys = nullptr)
     {
         MessageType msg;
-        MessageEncoder::encode_message(value, &msg);
+        MessageEncoder::encode_message(value, &msg, missing_keys);
         return msg;
     }
 

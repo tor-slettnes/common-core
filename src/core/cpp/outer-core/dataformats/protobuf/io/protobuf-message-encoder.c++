@@ -17,11 +17,10 @@
 
 namespace cc::protobuf
 {
-    constexpr bool ENUMS_AS_STRINGS = true;
-
     bool MessageEncoder::encode_message(
         const core::types::Value &value,
-        ::google::protobuf::Message *msg)
+        ::google::protobuf::Message *msg,
+        MissingKeysSet *missing_keys)
     {
         const ::google::protobuf::Descriptor *descriptor = msg->GetDescriptor();
         bool encoded = false;
@@ -71,7 +70,7 @@ namespace cc::protobuf
         }
         else
         {
-            encoded = This::encode_custom(value, msg);
+            encoded = This::encode_custom(value, msg, missing_keys);
         }
 
         return encoded;
@@ -165,7 +164,8 @@ namespace cc::protobuf
 
     bool MessageEncoder::encode_custom(
         const core::types::Value &value,
-        ::google::protobuf::Message *msg)
+        ::google::protobuf::Message *msg,
+        MissingKeysSet *missing_keys)
     {
         const google::protobuf::Descriptor *descriptor = msg->GetDescriptor();
         int nfields = descriptor->field_count();
@@ -176,7 +176,7 @@ namespace cc::protobuf
 
             if (const core::types::Value &field_value = value.get(fd->name()))
             {
-                bool success = This::encode_field(field_value, msg, fd);
+                bool success = This::encode_field(field_value, msg, fd, missing_keys);
                 if (!success)
                 {
                     logf_info(
@@ -192,12 +192,10 @@ namespace cc::protobuf
             }
             else if (!fd->containing_oneof())
             {
-                logf_info(
-                    "%s: Expected %s field %r not present in input value: %s",
-                    TYPE_NAME_FULL(This),
-                    msg->GetDescriptor()->full_name(),
-                    fd->name(),
-                    value);
+                if (missing_keys)
+                {
+                    missing_keys->insert(fd->full_name());
+                }
                 all_succeeded = false;
             }
         }
@@ -207,26 +205,28 @@ namespace cc::protobuf
     bool MessageEncoder::encode_field(
         const core::types::Value &field_value,
         google::protobuf::Message *msg,
-        const google::protobuf::FieldDescriptor *fd)
+        const google::protobuf::FieldDescriptor *fd,
+        MissingKeysSet *missing_keys)
     {
         if (fd->is_map())
         {
-            return This::encode_mapped_field(field_value, msg, fd);
+            return This::encode_mapped_field(field_value, msg, fd, missing_keys);
         }
         else if (fd->is_repeated())
         {
-            return This::encode_repeated_field(field_value, msg, fd);
+            return This::encode_repeated_field(field_value, msg, fd, missing_keys);
         }
         else
         {
-            return This::encode_single_field(field_value, msg, fd);
+            return This::encode_single_field(field_value, msg, fd, missing_keys);
         }
     }
 
     bool MessageEncoder::encode_single_field(
         const core::types::Value &value,
         google::protobuf::Message *msg,
-        const google::protobuf::FieldDescriptor *fd)
+        const google::protobuf::FieldDescriptor *fd,
+        MissingKeysSet *missing_keys)
     {
         const google::protobuf::Reflection *reflection = msg->GetReflection();
         bool encoded = false;
@@ -323,7 +323,8 @@ namespace cc::protobuf
         case google::protobuf::FieldDescriptor::TYPE_GROUP:
             encoded = This::encode_message(
                 value,
-                reflection->MutableMessage(msg, fd));
+                reflection->MutableMessage(msg, fd),
+                missing_keys);
             break;
         }
 
@@ -333,7 +334,8 @@ namespace cc::protobuf
     bool MessageEncoder::encode_repeated_field(
         const core::types::Value &value,
         google::protobuf::Message *msg,
-        const google::protobuf::FieldDescriptor *fd)
+        const google::protobuf::FieldDescriptor *fd,
+        MissingKeysSet *missing_keys)
     {
         if (auto vlist = value.get_valuelist_ptr())
         {
@@ -343,7 +345,8 @@ namespace cc::protobuf
                 encoded &= This::encode_repeated_element(
                     element,
                     msg,
-                    fd);
+                    fd,
+                    missing_keys);
             }
             return encoded;
         }
@@ -356,7 +359,8 @@ namespace cc::protobuf
     bool MessageEncoder::encode_repeated_element(
         const core::types::Value &value,
         google::protobuf::Message *msg,
-        const google::protobuf::FieldDescriptor *fd)
+        const google::protobuf::FieldDescriptor *fd,
+        MissingKeysSet *missing_keys)
     {
         const google::protobuf::Reflection *reflection = msg->GetReflection();
         bool encoded = false;
@@ -453,7 +457,8 @@ namespace cc::protobuf
         case google::protobuf::FieldDescriptor::TYPE_GROUP:
             encoded = This::encode_message(
                 value,
-                reflection->AddMessage(msg, fd));
+                reflection->AddMessage(msg, fd),
+                missing_keys);
             break;
         }
 
@@ -463,7 +468,8 @@ namespace cc::protobuf
     bool MessageEncoder::encode_mapped_field(
         const core::types::Value &value,
         google::protobuf::Message *msg,
-        const google::protobuf::FieldDescriptor *fd)
+        const google::protobuf::FieldDescriptor *fd,
+        MissingKeysSet *missing_keys)
     {
         const google::protobuf::Descriptor *map_descriptor = fd->message_type();
         const google::protobuf::FieldDescriptor *fd_key = map_descriptor->map_key();
@@ -482,7 +488,8 @@ namespace cc::protobuf
                 item_reflection->SetString(item_message, fd_key, key);
                 encoded &= This::encode_message(
                     value,
-                    item_reflection->MutableMessage(item_message, fd_value));
+                    item_reflection->MutableMessage(item_message, fd_value),
+                    missing_keys);
             }
             return encoded;
         }
@@ -512,8 +519,9 @@ namespace cc::protobuf
 
     bool encode_to_message(
         const core::types::Value &value,
-        ::google::protobuf::Message *msg)
+        ::google::protobuf::Message *msg,
+        MissingKeysSet *missing_keys)
     {
-        return MessageEncoder::encode_message(value, msg);
+        return MessageEncoder::encode_message(value, msg, missing_keys);
     }
 }  // namespace cc::protobuf
