@@ -281,7 +281,9 @@ namespace cc::core::str
     }
 
     template <class T>
-    std::string convert_from(const std::optional<T> &value)
+    std::string convert_from(
+        const std::optional<T> &value,
+        const std::string &fallback)
     {
         if (value)
         {
@@ -289,7 +291,7 @@ namespace cc::core::str
         }
         else
         {
-            return {};
+            return fallback;
         }
     }
 

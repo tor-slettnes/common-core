@@ -54,24 +54,15 @@ namespace cc::http
             const core::types::ByteVector &data,
             const std::optional<std::string> &content_type = {});
 
-        bool submit(
-            std::string *received_content_type,
-            const ReceiveFunction &header_receiver,
-            const ReceiveFunction &content_receiver,
-            bool fail_on_error,
-            ResponseCode *response_code) const;
-
-        bool submit(
-            std::string *received_content_type = nullptr,
-            std::ostream *header_stream = nullptr,
-            std::ostream *content_stream = nullptr,
-            bool fail_on_error = true,
-            ResponseCode *response_code = nullptr) const;
-
         std::stringstream submit(
-            const std::optional<std::string> &expected_content_type,
-            bool fail_on_error = true,
-            ResponseCode *response_code = nullptr) const;
+            const std::optional<std::string> &expected_content_type = {},
+            bool allow_redirect = false) const;
+
+        bool submit(
+            ResponseCode *response_code,
+            std::string *received_content_type = nullptr,
+            std::ostream *received_header_stream = nullptr,
+            std::ostream *received_content_stream = nullptr) const;
 
     private:
         curl_mimepart *new_part(

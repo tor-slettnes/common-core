@@ -14,6 +14,53 @@
 
 namespace cc::http
 {
+    //--------------------------------------------------------------------------
+    // HeaderList
+
+    HTTPBase::HeaderList::HeaderList()
+        : slist_(nullptr)
+    {
+    }
+
+    HTTPBase::HeaderList::~HeaderList()
+    {
+        curl_slist_free_all(this->slist_);
+    }
+
+    bool HTTPBase::HeaderList::append_content_type(
+        const std::string &content_type)
+    {
+        return this->append("Content-Type", content_type);
+    }
+
+    bool HTTPBase::HeaderList::append(
+        const std::string &field_name,
+        const std::string &field_value)
+    {
+        return this->append(field_name + ": " + field_value);
+    }
+
+    bool HTTPBase::HeaderList::append(const std::string &header)
+    {
+        if (auto *newlist = curl_slist_append(this->slist_, header.c_str()))
+        {
+            this->slist_ = newlist;
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+    }
+
+    curl_slist *HTTPBase::HeaderList::slist() const
+    {
+        return this->slist_;
+    }
+
+    //--------------------------------------------------------------------------
+    // HTTPBase
+
     HTTPBase::HTTPBase(const std::string &base_url,
                        bool verify_cert)
         : base_url_(base_url),
@@ -324,15 +371,17 @@ namespace cc::http
         }
     }
 
-    bool HTTPBase::perform_request(const std::string &url,
-                                   CURL *handle,
-                                   CURLcode code,
-                                   std::string *received_content_type,
-                                   const ReceiveFunction &receive_header_data,
-                                   const ReceiveFunction &receive_content_data,
-                                   bool fail_on_error,
-                                   bool verify_cert,
-                                   ResponseCode *response_code)
+    bool HTTPBase::perform_request(
+        const std::string &url,
+        bool verify_cert,
+        CURL *handle,
+        CURLcode code,
+        ResponseCode *response_code,
+        std::string *received_content_type,
+        const SendFunction &sender,
+        const SeekFunction &seeker,
+        const ReceiveFunction &receive_header_data,
+        const ReceiveFunction &receive_content_data)
     {
         ResponseCode response = 0;
 
@@ -343,22 +392,43 @@ namespace cc::http
 
         if (code == CURLE_OK)
         {
-            code = curl_easy_setopt(handle, CURLOPT_WRITEFUNCTION, HTTPBase::receive);
-        }
-
-        if (code == CURLE_OK)
-        {
-            code = curl_easy_setopt(handle, CURLOPT_HEADERDATA, &receive_header_data);
-        }
-
-        if (code == CURLE_OK)
-        {
-            code = curl_easy_setopt(handle, CURLOPT_WRITEDATA, &receive_content_data);
-        }
-
-        if (code == CURLE_OK)
-        {
             code = curl_easy_setopt(handle, CURLOPT_SSL_VERIFYPEER, verify_cert);
+        }
+
+        if ((code == CURLE_OK) && sender)
+        {
+            code = curl_easy_setopt(handle, CURLOPT_READFUNCTION, HTTPBase::send);
+            if (code == CURLE_OK)
+            {
+                code = curl_easy_setopt(handle, CURLOPT_READDATA, &sender);
+            }
+        }
+
+        if ((code == CURLE_OK) && seeker)
+        {
+            code = curl_easy_setopt(handle, CURLOPT_SEEKFUNCTION, HTTPBase::seek);
+            if (code == CURLE_OK)
+            {
+                code = curl_easy_setopt(handle, CURLOPT_SEEKDATA, &seeker);
+            }
+        }
+
+        if ((code == CURLE_OK) && receive_header_data)
+        {
+            code = curl_easy_setopt(handle, CURLOPT_HEADERFUNCTION, HTTPBase::receive);
+            if (code == CURLE_OK)
+            {
+                code = curl_easy_setopt(handle, CURLOPT_HEADERDATA, &receive_header_data);
+            }
+        }
+
+        if ((code == CURLE_OK) && receive_content_data)
+        {
+            code = curl_easy_setopt(handle, CURLOPT_WRITEFUNCTION, HTTPBase::receive);
+            if (code == CURLE_OK)
+            {
+                code = curl_easy_setopt(handle, CURLOPT_WRITEDATA, &receive_content_data);
+            }
         }
 
         if (code == CURLE_OK)
@@ -375,7 +445,9 @@ namespace cc::http
         }
 
         code = curl_easy_getinfo(handle, CURLINFO_RESPONSE_CODE, &response);
-        logf_debug("Received response code: %s", response);
+
+        logf_debug("HTTP Client received response code: %s", response);
+
         if (response_code)
         {
             *response_code = response;
@@ -388,19 +460,7 @@ namespace cc::http
             received_content_type->assign(ctype ? ctype : "");
         }
 
-        if (fail_on_error && !successful_response(response))
-        {
-            throwf_args(
-                core::exception::FailedPostcondition,
-                ("Server returned response code %s", response),
-                {
-                    {"url", url},
-                    {"curl_code", code},
-                    {"response_code", response},
-                });
-        }
-
-        return successful_response(response);
+        return This::successful_response(response);
     }
 
     void HTTPBase::curl_check_code(
@@ -428,7 +488,8 @@ namespace cc::http
     }
 
     bool HTTPBase::successful_response(
-        ResponseCode code)
+        ResponseCode code,
+        bool allow_redirect)
     {
         switch (code / 100)
         {
@@ -437,6 +498,8 @@ namespace cc::http
             return true;
 
         case 3:  // 3xx - redirection responses
+            return allow_redirect;
+
         case 4:  // 4xx - client error responses
         case 5:  // 5xx - server side responses
             return false;
@@ -446,10 +509,31 @@ namespace cc::http
         }
     }
 
+    void HTTPBase::check_response(
+        const URL &url,
+        ResponseCode response_code,
+        const std::optional<std::string> &contents,
+        bool allow_redirect)
+    {
+        if (!This::successful_response(response_code, allow_redirect))
+        {
+            core::types::KeyValueMap attributes{
+                {"url", url},
+                {"response_code", response_code},
+                {"message", contents},
+            };
+
+            throwf_args(
+                core::exception::FailedPostcondition,
+                ("Server returned response code %s", response_code),
+                attributes.filtered());
+        }
+    }
+
     void HTTPBase::check_content_type(
-        const std::string &url,
+        const URL &url,
         const std::string &received_content_type,
-        const std::string &expected_content_type) const
+        const std::string &expected_content_type)
     {
         std::string content_type = core::str::tolower(received_content_type);
         if (!core::str::startswith(content_type + ";",
@@ -458,14 +542,15 @@ namespace cc::http
             throw core::exception::FailedPostcondition(
                 "Content type mismatch",
                 {
-                    {"url", this->url(url)},
+                    {"url", url},
                     {"received-content-type", received_content_type},
                     {"expected-content-type", expected_content_type},
                 });
         }
     }
 
-    HTTPBase::ReceiveFunction HTTPBase::stream_receiver(std::ostream *stream)
+    HTTPBase::ReceiveFunction HTTPBase::stream_receiver(
+        std::ostream *stream)
     {
         return [=](const char *data, std::size_t size) -> void {
             if (stream)
@@ -475,16 +560,30 @@ namespace cc::http
         };
     }
 
-    HTTPBase::SendFunction HTTPBase::stream_sender(std::istream &stream)
+    HTTPBase::SendFunction HTTPBase::stream_sender(
+        std::istream &stream)
     {
         return [&](char *data, std::size_t size) -> std::size_t {
-            stream.clear();
             stream.read(data, size);
             return stream.gcount();
         };
     }
 
-    std::size_t HTTPBase::receive(char *ptr, size_t item_size, size_t num_items, void *userdata)
+    HTTPBase::SeekFunction HTTPBase::stream_seeker(
+        std::istream &stream)
+    {
+        stream.exceptions(std::istream::failbit);
+
+        return [&](std::istream::off_type offset, std::ios_base::seekdir dir) {
+            stream.seekg(offset, dir);
+        };
+    }
+
+    std::size_t HTTPBase::receive(
+        char *ptr,
+        size_t item_size,
+        size_t num_items,
+        void *userdata)
     {
         auto *callback = reinterpret_cast<const ReceiveFunction *>(userdata);
         std::size_t size = item_size * num_items;
@@ -498,14 +597,19 @@ namespace cc::http
         }
         catch (...)
         {
-            logf_notice("Failed to receive %d bytes using HTTP receive function: %s",
-                        size,
-                        std::current_exception());
+            logf_notice(
+                "HTTP client failed to receive %d bytes using HTTP receive function: %s",
+                size,
+                std::current_exception());
             return 0;
         }
     }
 
-    std::size_t HTTPBase::send(char *ptr, size_t item_size, size_t num_items, void *userdata)
+    std::size_t HTTPBase::send(
+        char *ptr,
+        size_t item_size,
+        size_t num_items,
+        void *userdata)
     {
         auto *callback = reinterpret_cast<const SendFunction *>(userdata);
         std::size_t size = item_size * num_items;
@@ -522,10 +626,61 @@ namespace cc::http
         }
         catch (...)
         {
-            logf_notice("Failed to send %d bytes using HTTP send function: %s",
-                        size,
-                        std::current_exception());
+            logf_notice(
+                "HTTP client failed to send %d bytes using HTTP send function: %s",
+                size,
+                std::current_exception());
             return CURL_READFUNC_ABORT;
+        }
+    }
+
+    int HTTPBase::seek(
+        void *clientp,
+        curl_off_t offset,
+        int origin)
+    {
+        static std::unordered_map<int, std::ios_base::seekdir> seekdir_map{
+            {SEEK_SET, std::ios_base::beg},
+            {SEEK_CUR, std::ios_base::cur},
+            {SEEK_END, std::ios_base::end},
+        };
+
+        auto *seek = reinterpret_cast<const SeekFunction *>(clientp);
+        if (seek && *seek)
+        {
+            std::ios_base::seekdir dir;
+            try
+            {
+                dir = seekdir_map.at(origin);
+            }
+            catch (std::out_of_range)
+            {
+                logf_notice(
+                    "HTTP client failed to seek input stream: Invalid seek direction %d",
+                    origin);
+                return CURL_SEEKFUNC_FAIL;
+            }
+
+            try
+            {
+                (*seek)(static_cast<std::istream::pos_type>(offset), dir);
+                return CURL_SEEKFUNC_OK;
+            }
+            catch (const std::ios_base::failure &e)
+            {
+                logf_notice(
+                    "HTTP client can't seek position %d from direction %d in input stream: %s",
+                    offset,
+                    dir,
+                    e);
+                return CURL_SEEKFUNC_CANTSEEK;
+            }
+        }
+        else
+        {
+            logf_debug(
+                "HTTP client failed to seek input stream: No seek function provided");
+            return CURL_SEEKFUNC_CANTSEEK;
         }
     }
 

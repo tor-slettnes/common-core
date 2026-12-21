@@ -24,108 +24,139 @@ namespace cc::http
         //======================================================================
         // get()
 
-        std::stringstream get(const std::string &location) const;
+        std::stringstream get(
+            const std::string &location,
+            const std::optional<std::string> &expected_content_type = {}) const;
 
-        std::stringstream get(const std::string &location,
-                              const std::string &expected_content_type,
-                              bool fail_on_error = true,
-                              ResponseCode *response_code = nullptr) const;
+        std::stringstream get(
+            const std::string &location,
+            bool allow_redirect,
+            const std::optional<std::string> &expected_content_type = {}) const;
 
-        bool get(const std::string &location,
-                 std::string *content_type,
-                 std::ostream *header_stream,
-                 std::ostream *content_stream,
-                 bool fail_on_error = false,
-                 ResponseCode *response_code = nullptr) const;
+        bool get(
+            const std::string &location,
+            ResponseCode *response_code,
+            std::string *received_content_type,
+            std::ostream *received_header_stream,
+            std::ostream *received_content_stream) const;
 
-        bool get(const std::string &location,
-                 std::string *content_type,
-                 const ReceiveFunction &header_receiver,
-                 const ReceiveFunction &content_receiver,
-                 bool fail_on_error = false,
-                 ResponseCode *response_code = nullptr) const;
+        bool get(
+            const std::string &location,
+            ResponseCode *response_code,
+            std::string *received_content_type,
+            const ReceiveFunction &header_receiver,
+            const ReceiveFunction &content_receiver) const;
+
 
         //======================================================================
         // put()
 
-        std::stringstream put(const std::string &location,
-                              const std::string &content_type,
-                              std::istream &upload_data,
-                              const std::optional<std::size_t> &upload_size,
-                              const std::string &expected_content_type,
-                              bool fail_on_error = true,
-                              ResponseCode *response_code = nullptr) const;
+        std::string put(
+            const std::string &location,
+            const std::optional<std::string> &content_type,
+            const std::string &data,
+            bool allow_redirect = false,
+            const std::optional<std::string> &expected_content_type = {}) const;
 
-        bool put(const std::string &location,
-                 const std::string &content_type,
-                 std::istream &upload_stream,
-                 const std::optional<std::size_t> &upload_size,
-                 std::string *received_content_type,
-                 std::ostream *received_header_stream,
-                 std::ostream *received_content_stream,
-                 bool fail_on_error = false,
-                 ResponseCode *response_code = nullptr) const;
+        std::stringstream put(
+            const std::string &location,
+            const std::optional<std::string> &content_type,
+            std::istream &upload_stream,
+            const std::optional<std::size_t> &upload_size = {},
+            bool allow_redirect = false,
+            const std::optional<std::string> &expected_content_type = {}) const;
 
-        bool put(const std::string &location,
-                 const std::string &content_type,
-                 const SendFunction &sender,
-                 const std::optional<std::size_t> &upload_size,
-                 std::string *received_content_type,
-                 const ReceiveFunction &header_receiver,
-                 const ReceiveFunction &content_receiver,
-                 bool fail_on_error = false,
-                 ResponseCode *response_code = nullptr) const;
+        bool put(
+            const std::string &location,
+            const std::optional<std::string> &content_type,
+            std::istream &upload_stream,
+            const std::optional<std::size_t> &upload_size,
+            ResponseCode *response_code,
+            std::string *received_content_type = nullptr,
+            std::ostream *received_header_stream = nullptr,
+            std::ostream *received_content_stream = nullptr) const;
+
+        bool put(
+            const std::string &location,
+            const std::optional<std::string> &content_type,
+            const SendFunction &sender,
+            const SeekFunction &seeker,
+            const std::optional<std::size_t> &upload_size,
+            ResponseCode *response_code,
+            std::string *received_content_type = nullptr,
+            const ReceiveFunction &header_receiver = {},
+            const ReceiveFunction &content_receiver = {}) const;
 
         //======================================================================
         // post()
 
-        std::stringstream post(const std::string &location,
-                               const std::string &content_type,
-                               const std::string &data,
-                               const std::string &expected_content_type,
-                               bool fail_on_error = true,
-                               ResponseCode *response_code = nullptr) const;
+        std::string post(
+            const std::string &location,
+            const std::optional<std::string> &content_type,
+            const std::string &data,
+            bool allow_redirect = false,
+            const std::optional<std::string> &expected_content_type = {}) const;
 
-        bool post(const std::string &location,
-                  const std::string &content_type,
-                  const std::string &data,
-                  std::string *received_content_type,
-                  std::ostream *received_header_stream,
-                  std::ostream *received_content_stream,
-                  bool fail_on_error = false,
-                  ResponseCode *response_code = nullptr) const;
+        std::stringstream post(
+            const std::string &location,
+            const std::optional<std::string> &content_type,
+            std::istream &upload_stream,
+            const std::optional<std::size_t> &upload_size = {},
+            bool allow_redirect = false,
+            const std::optional<std::string> &expected_content_type = {}) const;
 
-        bool post(const std::string &location,
-                  const std::string &content_type,
-                  const std::string &data,
-                  std::string *received_content_type,
-                  const ReceiveFunction &header_receiver,
-                  const ReceiveFunction &content_receiver,
-                  bool fail_on_error = false,
-                  ResponseCode *response_code = nullptr) const;
+        bool post(
+            const std::string &location,
+            const std::optional<std::string> &content_type,
+            const std::string &data,
+            ResponseCode *response_code,
+            std::string *received_content_type = nullptr,
+            std::ostream *received_header_stream = nullptr,
+            std::ostream *received_content_stream = nullptr) const;
+
+        bool post(
+            const std::string &location,
+            const std::optional<std::string> &content_type,
+            std::istream &upload_stream,
+            const std::optional<std::size_t> &upload_size,
+            ResponseCode *response_code,
+            std::string *received_content_type = nullptr,
+            std::ostream *received_header_stream = nullptr,
+            std::ostream *received_content_stream = nullptr) const;
+
+        bool post(
+            const std::string &location,
+            const std::optional<std::string> &content_type,
+            const SendFunction &sender,
+            const SeekFunction &seeker,
+            const std::optional<std::size_t> &upload_size,
+            ResponseCode *response_code,
+            std::string *received_content_type = nullptr,
+            const ReceiveFunction &header_receiver = {},
+            const ReceiveFunction &content_receiver = {}) const;
+
 
         //======================================================================
         // del()
 
-        std::stringstream del(const std::string &location,
-                              const std::string &expected_content_type,
-                              bool fail_on_error = true,
-                              ResponseCode *response_code = nullptr) const;
+        std::stringstream del(
+            const std::string &location,
+            bool allow_redirect = false,
+            const std::optional<std::string> &expected_content_type = {}) const;
 
-        bool del(const std::string &location,
-                 std::string *received_content_type,
-                 std::ostream *received_header_stream,
-                 std::ostream *received_content_stream,
-                 bool fail_on_error = false,
-                 ResponseCode *response_code = nullptr) const;
+        bool del(
+            const std::string &location,
+            ResponseCode *response_code,
+            std::string *received_content_type,
+            std::ostream *received_header_stream,
+            std::ostream *received_content_stream) const;
 
-        bool del(const std::string &location,
-                 std::string *received_content_type,
-                 const ReceiveFunction &receive_header_data,
-                 const ReceiveFunction &receive_content_data,
-                 bool fail_on_error = false,
-                 ResponseCode *response_code = nullptr) const;
-
+        bool del(
+            const std::string &location,
+            ResponseCode *response_code,
+            std::string *received_content_type = nullptr,
+            const ReceiveFunction &header_receiver = {},
+            const ReceiveFunction &content_receiver = {}) const;
 
         //======================================================================
         // form submission

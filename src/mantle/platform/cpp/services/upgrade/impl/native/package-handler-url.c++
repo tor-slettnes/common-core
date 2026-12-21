@@ -60,11 +60,17 @@ namespace cc::platform::upgrade::native
 
         try
         {
-            http.get(url,       // location
-                     nullptr,   // content_type
-                     {},        // header_receiver
-                     receiver,  // content_receiver
-                     true);     // fail_on_error
+            cc::http::ResponseCode response_code = 0;
+            http.get(
+                url,             // location
+                &response_code,  // response_code
+                nullptr,         // received_content_type
+                {},              // header_receiver
+                receiver);       // content_receiver
+
+            http.check_response(
+                url,
+                response_code);
 
             core::platform::process->close_fd(pipe.at(core::platform::OUTPUT));
             future.wait();

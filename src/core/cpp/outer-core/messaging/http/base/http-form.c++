@@ -83,12 +83,43 @@ namespace cc::http
             filename.filename().c_str());
     }
 
+    std::stringstream HTTPForm::submit(
+        const std::optional<std::string> &expected_content_type,
+        bool allow_redirect) const
+    {
+        ResponseCode response_code = 0;
+        std::string received_content_type;
+        std::stringstream received_content_stream;
+
+        if (!this->submit(
+                &response_code,
+                &received_content_type,
+                nullptr,
+                &received_content_stream))
+        {
+            This::check_response(
+                this->base_url(),
+                response_code,
+                received_content_stream.str(),
+                allow_redirect);
+        }
+
+        if (expected_content_type)
+        {
+            This::check_content_type(
+                this->base_url(),
+                received_content_type,
+                *expected_content_type);
+        }
+
+        return received_content_stream;
+    }
+
     bool HTTPForm::submit(
+        ResponseCode *response_code,
         std::string *received_content_type,
-        const ReceiveFunction &header_receiver,
-        const ReceiveFunction &content_receiver,
-        bool fail_on_error,
-        ResponseCode *response_code) const
+        std::ostream *received_header_stream,
+        std::ostream *received_content_stream) const
     {
         CURL *handle = this->handle();
         CURLcode code = CURLE_OK;
@@ -98,64 +129,28 @@ namespace cc::http
             code = curl_easy_setopt(handle, CURLOPT_MIMEPOST, this->form_);
         }
 
-        if (const auto &method = this->request_method_)
+        if (code == CURLE_OK)
         {
-            curl_easy_setopt(
-                this->handle(),
-                CURLOPT_CUSTOMREQUEST,
-                method->c_str());
+            if (const auto &method = this->request_method_)
+            {
+                code = curl_easy_setopt(
+                    handle,
+                    CURLOPT_CUSTOMREQUEST,
+                    method->c_str());
+            }
         }
 
-        return This::perform_request(
+        return this->perform_request(
             this->base_url(),
+            this->get_verify_cert(),
             handle,
             code,
+            response_code,
             received_content_type,
-            header_receiver,
-            content_receiver,
-            fail_on_error,
-            this->get_verify_cert(),
-            response_code);
-    }
-
-    bool HTTPForm::submit(
-        std::string *received_content_type,
-        std::ostream *header_stream,
-        std::ostream *content_stream,
-        bool fail_on_error,
-        ResponseCode *response_code) const
-    {
-        return this->submit(
-            received_content_type,
-            This::stream_receiver(header_stream),
-            This::stream_receiver(content_stream),
-            fail_on_error,
-            response_code);
-    }
-
-    std::stringstream HTTPForm::submit(
-        const std::optional<std::string> &expected_content_type,
-        bool fail_on_error,
-        ResponseCode *response_code) const
-    {
-        std::string received_content_type;
-        std::stringstream content_stream;
-
-        this->submit(
-            &received_content_type,
-            nullptr,
-            &content_stream,
-            fail_on_error,
-            response_code);
-
-        if (expected_content_type)
-        {
-            this->check_content_type(
-                {},
-                received_content_type,
-                expected_content_type.value());
-        }
-        return content_stream;
+            {},
+            {},
+            This::stream_receiver(received_header_stream),
+            This::stream_receiver(received_content_stream));
     }
 
     curl_mimepart *HTTPForm::new_part(
