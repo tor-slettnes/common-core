@@ -229,7 +229,7 @@ namespace cc::http
             code = curl_easy_setopt(
                 handle,
                 CURLOPT_INFILESIZE_LARGE,
-                upload_size ? -1 : static_cast<curl_off_t>(*upload_size));
+                upload_size ? static_cast<curl_off_t>(*upload_size) : -1);
         }
 
         if (code == CURLE_OK)
