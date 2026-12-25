@@ -12,7 +12,7 @@ namespace cc::core::udev
 {
     Enumerator::Enumerator(const std::optional<std::string> &device_type)
         : udev(udev_new()),
-          device_type(device_type)
+          device_type_(device_type)
     {
     }
 
@@ -29,15 +29,20 @@ namespace cc::core::udev
         return this->udev != nullptr;
     }
 
+    std::optional<std::string> Enumerator::device_type() const
+    {
+        return this->device_type_;
+    }
+
     std::vector<std::shared_ptr<DeviceInfo>> Enumerator::enumerate() const
     {
         struct udev_enumerate *enumerator = udev_enumerate_new(this->udev);
 
-        if (this->device_type)
+        if (this->device_type())
         {
             udev_enumerate_add_match_subsystem(
                 enumerator,
-                this->device_type->c_str());
+                this->device_type()->c_str());
         }
 
         udev_enumerate_scan_devices(enumerator);

@@ -20,11 +20,12 @@ namespace cc::core::udev
 
     public:
         bool available() const;
+        std::optional<std::string> device_type() const;
 
         std::vector<std::shared_ptr<DeviceInfo>> enumerate() const;
 
     protected:
         struct udev *udev;
-        std::optional<std::string> device_type;
+        std::optional<std::string> device_type_;
     };
 }  // namespace cc::core::udev

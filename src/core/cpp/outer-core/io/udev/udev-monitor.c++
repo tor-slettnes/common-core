@@ -52,11 +52,11 @@ namespace cc::core::udev
 
     void Monitor::init_monitor()
     {
-        if (this->device_type)
+        if (this->device_type())
         {
             udev_monitor_filter_add_match_subsystem_devtype(
                 this->monitor,
-                this->device_type->c_str(),
+                this->device_type()->c_str(),
                 NULL);
         }
 
